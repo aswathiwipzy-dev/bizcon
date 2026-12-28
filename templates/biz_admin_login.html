@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BIZCON | Super Admin Login</title>
+
+    <!-- Subar Theme CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+
+<body class="tc-bare">
+
+    <main id="main" class="tc-auth au">
+
+        <!-- LEFT SIDE: BIZCON BRAND PANEL -->
+        <section class="tc-auth-brand">
+
+            <div>
+                <a class="tc-brand" href="#">
+                    <img src="{% static 'images/logo-mark.svg' %}" width="36" height="36" alt="BIZCON Logo">
+                    <span>BIZCON</span>
+                </a>
+            </div>
+
+            <div class="tc-au-pitch">
+
+                <h1 class="tc-au-headline">
+                    Welcome to BIZCON Admin Panel.
+                </h1>
+
+                <p>
+                    Manage participant registrations and
+                    monitor registration details from one place.
+                </p>
+
+                <ul class="tc-au-points">
+                    <li>
+                        <span class="tc-au-point-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </span>
+                        Manage all registrations
+                    </li>
+
+                    <li>
+                        <span class="tc-au-point-icon">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </span>
+                        Monitor registration statistics
+                    </li>
+
+                    <li>
+                        <span class="tc-au-point-icon">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        Secure Super Admin access
+                    </li>
+                </ul>
+
+            </div>
+
+            <p class="tc-au-brand-foot">
+                © 2026 BIZCON. All rights reserved.
+            </p>
+
+        </section>
+
+        <!-- RIGHT SIDE: LOGIN FORM -->
+        <section class="tc-auth-main">
+
+            <!-- Mobile brand header -->
+            <div class="tc-au-compact">
+                <a class="tc-brand" href="#">
+                    <img src="{% static 'images/logo-mark.svg' %}" width="32" height="32" alt="BIZCON Logo">
+                    <span>BIZCON</span>
+                </a>
+
+                <span class="tc-au-compact-tag">
+                    Admin Panel
+                </span>
+            </div>
+
+            <div class="tc-au-wrap">
+
+                <!-- Login heading -->
+                <div class="tc-au-head">
+
+                    <p class="tc-label">SUPER ADMIN</p>
+
+                    <h1>Sign in to BIZCON</h1>
+
+                    <p class="tc-au-lead">
+                        Welcome back! Enter your credentials
+                        to access the admin dashboard.
+                    </p>
+
+                </div>
+
+                <!-- Display Django login messages -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger" role="alert">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Django Superuser Login Form -->
+                <form method="POST" class="tc-au-form">
+
+                    {% csrf_token %}
+
+                    <!-- Username field -->
+                    <div class="mb-3">
+
+                        <label for="username" class="form-label">
+                            Username
+                        </label>
+
+                        <input type="text" class="form-control" id="username" name="username"
+                            placeholder="Enter your username" autocomplete="username" required>
+
+                    </div>
+
+                    <!-- Password field -->
+                    <div class="mb-4">
+
+                        <label for="password" class="form-label">
+                            Password
+                        </label>
+
+                        <div class="input-group">
+
+                            <input type="password" class="form-control" id="password" name="password"
+                                placeholder="Enter your password" autocomplete="current-password" required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Login button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>
+                        Sign in
+
+                    </button>
+
+                </form>
+
+                <p class="tc-au-foot text-center">
+                    Secure access for BIZCON administrators.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Subar Theme JavaScript -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/tc-main.js' %}"></script>
+    <script src="{% static 'js/tc-init.js' %}"></script>
+
+    <!-- Subar Theme JavaScript -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/tc-main.js' %}"></script>
+    <script src="{% static 'js/tc-init.js' %}"></script>
+
+</body>
+
+</body>
+
+</html>

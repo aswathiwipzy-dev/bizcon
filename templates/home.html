@@ -1,0 +1,374 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIZCON - Participant Registration</title>
+
+    <!-- Subar theme CSS files -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <!-- International phone input library CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+</head>
+
+<body class="tc-bare">
+
+    <!-- Centered registration layout without the left-side brand panel -->
+    <main id="main" class="tc-auth centered">
+
+        <section class="tc-auth-main">
+
+            <div class="tc-au-wrap">
+
+                <!-- Registration heading -->
+                <div class="tc-au-head text-center">
+                    <span class="tc-label">BIZCON</span>
+                    <h1>Participant Registration</h1>
+                    <p class="tc-au-lead">
+                        Please fill in your details to complete your registration.
+                    </p>
+                </div>
+
+                <!-- Display Django messages -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger mb-3" role="alert">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Registration form -->
+                <div class="card">
+                    <div class="card-body p-4">
+
+                        <form method="POST" action="{% url 'register' %}" id="registrationForm">
+
+                            {% csrf_token %}
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label">
+                                    Full Name
+                                </label>
+
+                                <input type="text" class="form-control form-control-lg" id="full_name" name="full_name"
+                                    placeholder="Enter your full name" required>
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="mb-3">
+                                <label for="phone_number" class="form-label">
+                                    Phone Number
+                                </label>
+
+                                <!-- Searchable country dropdown + phone input -->
+                                <div class="w-100">
+                                    <input type="tel" class="form-control form-control-lg" style="width: 100%;"
+                                    id="phone_number" name="phone_number" placeholder="Enter mobile number"
+                                    inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    required>
+
+                                </div>
+                                <!-- Hidden country code field for Django backend -->
+                                <input type="hidden" id="country_code" name="country_code" value="+91">
+
+                                <!-- Phone validation messages -->
+                                <div id="phoneFormatMessage" class="text-danger small mt-1" aria-live="polite"></div>
+                                <div id="phoneMessage" class="text-danger small mt-1" aria-live="polite"></div>
+                            </div>
+
+                            <!-- <div class="mb-3">
+                                <label for="phone_number" class="form-label">
+                                    Phone Number
+                                </label>
+
+                                <input type="tel" class="form-control form-control-lg" id="phone_number"
+                                    name="phone_number" placeholder="Enter your phone number" maxlength="15" required>
+
+                                <div id="phoneMessage" class="text-danger small mt-1" aria-live="polite"></div>
+                            </div> -->
+
+
+                            <!-- Email Address -->
+                            <div class="mb-3">
+                                <label for="email_address" class="form-label">
+                                    Email Address
+                                </label>
+
+                                <input type="email" class="form-control form-control-lg" id="email_address"
+                                    name="email_address" placeholder="Enter your email address" required>
+
+                                <div id="emailMessage" class="text-danger small mt-1" aria-live="polite"></div>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="mb-4">
+                                <label for="address" class="form-label">
+                                    Address
+                                </label>
+
+                                <textarea class="form-control" id="address" name="address" rows="3"
+                                    placeholder="Enter your address" required></textarea>
+                            </div>
+
+                            <!-- Submit button -->
+                            <button type="submit" class="btn btn-primary btn-lg w-100" id="submitButton">
+                                Submit Registration
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+                <p class="tc-auth-foot mt-4">
+                    © 2026 BIZCON. All rights reserved.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- International phone input library JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+
+    <!-- Initialize searchable international country dropdown -->
+    <script>
+        // Get phone input and hidden country code fields
+        const intlPhoneInput = document.getElementById('phone_number');
+
+        const intlCountryCodeInput = document.getElementById('country_code');
+
+        const iti = window.intlTelInput(
+            document.getElementById('phone_number'),
+            {
+                initialCountry: "in",
+                countryOrder: ["in", "ae"],
+                separateDialCode: true,
+                countrySearch: true,
+                nationalMode: true
+            }
+        );
+        intlPhoneInput.parentElement.style.width = "100%";
+
+        // Update hidden country code when selection changes
+        phoneInput.addEventListener('countrychange', function () {
+            countryCodeInput.value =
+                "+" + iti.getSelectedCountryData().dialCode;
+
+            countryCodeInput.dispatchEvent(new Event('change'));
+        });
+
+        // Set default country code
+        countryCodeInput.value =
+            "+" + iti.getSelectedCountryData().dialCode;
+    </script>
+
+    <!-- AJAX duplicate checking and form submission handling -->
+    <script>
+        // Get the form elements
+        const registrationForm = document.getElementById('registrationForm');
+        const phoneInput = document.getElementById('phone_number');
+        const countryCodeInput = document.getElementById('country_code');
+        const emailInput = document.getElementById('email_address');
+        const phoneFormatMessage = document.getElementById('phoneFormatMessage');
+        const phoneMessage = document.getElementById('phoneMessage');
+        const emailMessage = document.getElementById('emailMessage');
+        const submitButton = document.getElementById('submitButton');
+
+        let phoneExists = false;
+        let emailExists = false;
+
+        // Validate the selected country's mobile number format
+        function isValidPhone() {
+            const phone = phoneInput.value.trim();
+            const countryCode = countryCodeInput.value;
+
+            if (!/^[0-9]+$/.test(phone)) {
+                return false;
+            }
+
+            // Indian mobile number validation
+            if (countryCode === '+91') {
+                return /^[6-9][0-9]{9}$/.test(phone);
+            }
+
+            // Basic international number length validation
+            return phone.length >= 4 && phone.length <= 15 &&
+                (countryCode + phone).replace('+', '').length <= 15;
+        }
+
+        // Validate phone number while typing
+        function validatePhone() {
+            const phone = phoneInput.value.trim();
+
+            if (!phone) {
+                phoneFormatMessage.textContent = '';
+            } else if (!isValidPhone()) {
+                phoneFormatMessage.textContent =
+                    countryCodeInput.value === '+91'
+                        ? 'Please enter a valid 10-digit Indian mobile number.'
+                        : 'Please enter a valid mobile number.';
+            } else {
+                phoneFormatMessage.textContent = '';
+            }
+
+            updateSubmitButton();
+        }
+
+        // Disable submit if phone is invalid or details are duplicates
+        function updateSubmitButton() {
+            const phone = phoneInput.value.trim();
+
+            const invalidPhone = phone.length > 0 && !isValidPhone();
+
+            submitButton.disabled =
+                !phone || invalidPhone || phoneExists || emailExists;
+        }
+
+        // Debounce timer for duplicate checking
+        let duplicateCheckTimer;
+
+        // Check phone number and email for duplicates
+        async function checkDuplicates() {
+            const phone = phoneInput.value.trim();
+            const countryCode = countryCodeInput.value;
+            const email = emailInput.value.trim();
+
+            // Reset duplicate status before checking
+            phoneExists = false;
+            emailExists = false;
+
+            phoneMessage.textContent = '';
+            emailMessage.textContent = '';
+
+            updateSubmitButton();
+
+            const params = new URLSearchParams();
+
+            // Combine country code and mobile number
+            const fullPhoneNumber = countryCode + phone;
+
+            // Check phone only when the number is valid
+            if (isValidPhone()) {
+                params.append('phone', fullPhoneNumber);
+            }
+
+            // Check email when entered
+            if (email) {
+                params.append('email', email);
+            }
+
+            if (!params.toString()) {
+                updateSubmitButton();
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `{% url 'check_phone_email' %}?${params.toString()}`
+                );
+
+                const data = await response.json();
+
+                // Update phone status only if the current value is unchanged
+                if (
+                    phoneInput.value.trim() === phone &&
+                    countryCodeInput.value === countryCode &&
+                    isValidPhone()
+                ) {
+                    phoneExists = data.phone_exists;
+
+                    phoneMessage.textContent = phoneExists
+                        ? 'Phone number already exists.'
+                        : '';
+                }
+
+                // Update email status only if the current value is unchanged
+                if (emailInput.value.trim() === email) {
+                    emailExists = data.email_exists;
+
+                    emailMessage.textContent = emailExists
+                        ? 'Email address already exists.'
+                        : '';
+                }
+
+            } catch (error) {
+                console.error('Duplicate check failed:', error);
+            }
+
+            updateSubmitButton();
+        }
+
+        // Schedule duplicate check after typing stops
+        function scheduleDuplicateCheck() {
+            clearTimeout(duplicateCheckTimer);
+
+            duplicateCheckTimer = setTimeout(() => {
+                checkDuplicates();
+            }, 400);
+        }
+
+        // Phone number input events
+        phoneInput.addEventListener('input', () => {
+            validatePhone();
+            scheduleDuplicateCheck();
+        });
+
+        // Revalidate and recheck when country code changes
+        countryCodeInput.addEventListener('change', () => {
+            phoneExists = false;
+            phoneMessage.textContent = '';
+
+            validatePhone();
+            scheduleDuplicateCheck();
+        });
+
+        // Email input events
+        emailInput.addEventListener('input', scheduleDuplicateCheck);
+
+        // Check immediately when leaving phone field
+        phoneInput.addEventListener('blur', () => {
+            clearTimeout(duplicateCheckTimer);
+            validatePhone();
+            checkDuplicates();
+        });
+
+        // Check immediately when leaving email field
+        emailInput.addEventListener('blur', () => {
+            clearTimeout(duplicateCheckTimer);
+            checkDuplicates();
+        });
+
+        // Handle form submission
+        registrationForm.addEventListener('submit', function (event) {
+            const phone = phoneInput.value.trim();
+
+            if (!phone || !isValidPhone() || phoneExists || emailExists) {
+                event.preventDefault();
+                validatePhone();
+                updateSubmitButton();
+                return;
+            }
+
+            // Prevent multiple submissions
+            submitButton.disabled = true;
+            submitButton.textContent = 'Submitting...';
+        });
+
+        // Set initial submit button state
+        updateSubmitButton();
+    </script>
+
+
+</body>
+
+</html>
