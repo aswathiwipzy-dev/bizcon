@@ -14,41 +14,95 @@
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
 
     <style>
-    /* Animate all three participant cards */
-    .participant-card {
-        animation: shuffleIn 0.7s ease both;
-    }
+        /* Main participant card container */
 
-    /* Slightly different animation timing for each card */
-    .participant-card:nth-child(1) {
-        animation-delay: 0s;
-    }
-
-    .participant-card:nth-child(2) {
-        animation-delay: 0.15s;
-    }
-
-    .participant-card:nth-child(3) {
-        animation-delay: 0.3s;
-    }
-
-    @keyframes shuffleIn {
-        0% {
-            opacity: 0;
-            scale: 0.85;
+        /* Main area for the three participant cards */
+        #participantContainer {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            min-height: 400px;
+            padding: 30px 10px;
+            overflow: visible;
         }
 
-        60% {
-            opacity: 1;
-            scale: 1.03;
+        /* Keep all three cards at equal width */
+
+        /* Participant card base positioning */
+        .participant-card {
+            flex: 0 0 32%;
+            position: relative;
+            z-index: 1;
+            transform: translateY(0);
+            will-change: transform;
         }
 
-        100% {
-            opacity: 1;
-            scale: 1;
+        /* Keep centre card elevated */
+        .participant-card.center-card {
+            transform: translateY(-80px);
+            z-index: 3;
         }
-    }
-</style>
+
+        /* Smooth card movement */
+        .participant-card .card {
+            position: relative;
+            border-radius: 16px;
+            backface-visibility: hidden;
+        }
+
+        /* Rolling name animation */
+        .participant-name {
+            transition: opacity 0.1s ease;
+        }
+
+        .participant-card.rolling .participant-name {
+            color: #fead01;
+            animation: nameRoll 0.15s linear infinite;
+        }
+
+        @keyframes nameRoll {
+            0% {
+                opacity: 0.4;
+                transform: translateY(-5px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(5px);
+            }
+        }
+
+        /* Winner card highlight animation */
+        .participant-card.winner-card .card {
+            border: 2px solid #fead01;
+            box-shadow: 0 0 20px rgba(254, 173, 1, 0.5);
+            animation: winnerPop 0.7s ease;
+        }
+
+        /* Winner card pop effect */
+        @keyframes winnerPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Winner name highlight */
+        .participant-card.winner-card .participant-name {
+            color: #d99500;
+            font-weight: 700;
+        }
+    </style>
 
 </head>
 
@@ -137,41 +191,19 @@
 
             <!-- Generate random participants button -->
             <div class="mb-4">
-                <a href="{% url 'filtering' %}" class="btn btn-primary">
+                <a href="{% url 'filtering' %}?draw=1" class="btn btn-primary">
                     <i class="fa-solid fa-shuffle me-2"></i>
                     Generate Random Participants
                 </a>
             </div>
 
             <!-- Random participant cards -->
-            <div style="
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    width: 100%;
-    min-height: 400px;
-    padding: 30px 10px;
-">
+            <div id="participantContainer">
 
                 {% for participant in random_participants %}
 
-                <!-- Left participant card -->
-                {% if forloop.counter == 1 %}
-                <div class="participant-card style=" width: 32%; transform: translateY(0); z-index: 1; ">
-
-                    <!-- Centre participant card -->
-                    {% elif forloop.counter == 2 %}
-                    <div style=" width: 32%; transform: translateY(-50px); z-index: 3; ">
-
-                        <!-- Right participant card -->
-                        {% else %}
-                        <div class=" participant-card style="
-        width: 32%;
-        transform: translateY(0);
-        z-index: 1;
-    ">
-                    {% endif %}
+                <!-- Participant card with animated position -->
+                <div class="participant-card {% if forloop.counter == 2 %}center-card{% endif %}">
 
                     <div class="card h-100" style="
             min-height: 270px;
@@ -185,33 +217,30 @@
                                 Participant {{ forloop.counter }}
                             </span>
 
-                            <h4 class="mb-3">
-                                {{ participant.full_name }}
-                            </h4>
+                            <h4 class="mb-3 participant-name">{{ participant.full_name }}</h4>
 
                             <p class="mb-2">
                                 <i class="fa-solid fa-phone me-2"></i>
-                                {{ participant.phone_number }}
+                                <span class="participant-phone">{{ participant.phone_number }}</span>
                             </p>
 
                             <p class="mb-2">
                                 <i class="fa-solid fa-envelope me-2"></i>
-                                {{ participant.email_address }}
+                                <span class="participant-email">{{ participant.email_address }}</span>
                             </p>
 
                             <p class="mb-2">
                                 <i class="fa-solid fa-location-dot me-2"></i>
-                                {{ participant.address }}
+                                <span class="participant-address">{{ participant.address }}</span>
                             </p>
 
                             <small class="text-secondary">
-                                Registered:
-                                {{ participant.created_at|date:"d-m-Y H:i" }}
+                                Registered: <span class="participant-date">{{ participant.created_at|date:"d-m-Y
+                                    H:i"}}</span>
                             </small>
 
                         </div>
                     </div>
-
                 </div>
 
                 {% empty %}
@@ -238,80 +267,234 @@
     <script src="{% static 'js/tc-main.js' %}"></script>
     <script src="{% static 'js/tc-init.js' %}"></script>
 
-    <!-- <script>
-    // Shuffle the three participant cards
-    function shuffleParticipants() {
 
-        const cards = document.querySelectorAll(
-            '#participantContainer .participant-card'
-        );
+    {{ all_participants_json|json_script:"all-participants" }}
+    {{ selected_participants_json|json_script:"selected-participants" }}
 
-        // Remove previous animation classes
-        cards.forEach(card => {
-            card.classList.remove(
-                'shuffle-left',
-                'shuffle-center',
-                'shuffle-right'
+    <script>
+
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Start animation only after Generate button is clicked
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.get("draw") !== "1") return;
+
+            // Read participant data and selected winners
+            const participants = JSON.parse(
+                document.getElementById("all-participants").textContent
             );
 
-            // Restart the animation
-            void card.offsetWidth;
-        });
+            const winners = JSON.parse(
+                document.getElementById("selected-participants").textContent
+            );
 
-        // Apply shuffle animation to each card
-        cards.forEach((card, index) => {
-            if (index === 0) {
-                card.classList.add('shuffle-left');
-            } else if (index === 1) {
-                card.classList.add('shuffle-center');
-            } else if (index === 2) {
-                card.classList.add('shuffle-right');
+            const container = document.getElementById("participantContainer");
+
+            if (!container || participants.length < 3 || winners.length !== 3) {
+                return;
             }
+
+            let cards = Array.from(
+                container.querySelectorAll(".participant-card")
+            );
+
+            if (cards.length !== 3) return;
+
+            // Update all details from the same participant record
+            function updateCard(card, participant) {
+
+                card.querySelector(".participant-name").textContent =
+                    participant.full_name;
+
+                card.querySelector(".participant-phone").textContent =
+                    participant.phone_number;
+
+                card.querySelector(".participant-email").textContent =
+                    participant.email_address;
+
+                card.querySelector(".participant-address").textContent =
+                    participant.address;
+
+                const date = new Date(participant.created_at);
+
+                card.querySelector(".participant-date").textContent =
+                    date.toLocaleString("en-GB");
+            }
+
+            // Keep the centre card elevated
+            function updatePositions() {
+
+                cards.forEach((card, index) => {
+
+                    card.querySelector(".badge").textContent =
+                        `Participant ${index + 1}`;
+
+                    card.classList.toggle("center-card", index === 1);
+                });
+            }
+
+            // Shuffle timing
+            let elapsed = 0;
+            let speed = 350;
+            let stopped = false;
+
+            // Animate complete cards along the triangular circular path
+            async function shuffle() {
+
+                if (stopped) return;
+
+                // Save the original card positions
+                const oldCards = [...cards];
+                const oldPositions = new Map();
+
+                oldCards.forEach(card => {
+                    oldPositions.set(card, card.getBoundingClientRect());
+                });
+
+                // Change participant details during each round
+                oldCards.forEach(card => {
+
+                    const randomParticipant =
+                        participants[
+                        Math.floor(Math.random() * participants.length)
+                        ];
+
+                    updateCard(card, randomParticipant);
+                });
+
+                // Correct rotation:
+                // Right -> Left
+                // Left -> Centre
+                // Centre -> Right
+                container.insertBefore(oldCards[2], oldCards[0]);
+
+                cards = Array.from(
+                    container.querySelectorAll(".participant-card")
+                );
+
+                updatePositions();
+
+                // Wait for the new card layout to be applied
+                await new Promise(resolve => requestAnimationFrame(resolve));
+
+                // Read the new card positions
+                const newPositions = new Map();
+
+                cards.forEach(card => {
+                    newPositions.set(card, card.getBoundingClientRect());
+                });
+
+                // Animate each complete card along its own curved path
+                const animations = cards.map(card => {
+
+                    const oldRect = oldPositions.get(card);
+                    const newRect = newPositions.get(card);
+
+                    const startX = oldRect.left - newRect.left;
+                    const startY = oldRect.top - newRect.top;
+
+                    // Identify the card's previous position
+                    const oldIndex = oldCards.indexOf(card);
+
+                    // Calculate the middle point of the curved movement
+                    const middleX =
+                        (oldRect.left + newRect.left) / 2;
+
+                    let middleY;
+
+                    if (oldIndex === 0 || oldIndex === 1) {
+
+                        // Left to Centre and Centre to Right: upper arc
+                        middleY =
+                            Math.min(oldRect.top, newRect.top) - 70;
+
+                    } else {
+
+                        // Right to Left: lower arc
+                       // Keep the lower arc within the visible card area
+                        middleY =
+                            Math.max(oldRect.top, newRect.top) + 70;
+                    }
+
+                    const arcX = middleX - newRect.left;
+                    const arcY = middleY - newRect.top;
+
+                    return card.querySelector(".card").animate(                        [
+                            {
+                                translate: `${startX}px ${startY}px`
+                            },
+                            {
+                                translate: `${arcX}px ${arcY}px`,
+                                offset: 0.5
+                            },
+                            {
+                                translate: "0px 0px"
+                            }
+                        ],
+                        {
+                            duration: speed,
+                            easing: "cubic-bezier(0.45, 0, 0.25, 1)",
+                            fill: "none"
+                        }
+                    );
+                });
+
+                // Wait until all three cards finish moving
+                await Promise.all(
+                    animations.map(animation => animation.finished)
+                );
+
+                elapsed += speed;
+
+                // Gradually slow down the shuffle
+                if (elapsed < 2100) {
+                    speed = 350;
+
+                } else if (elapsed < 3500) {
+                    speed = 500;
+
+                } else if (elapsed < 4800) {
+                    speed = 700;
+
+                } else {
+
+                    // Stop and display the three selected unique winners
+                    stopped = true;
+
+                    cards.forEach((card, index) => {
+
+                        updateCard(card, winners[index]);
+
+                        card.classList.remove("rolling");
+                        card.classList.add("winner-card");
+                    });
+
+                    updatePositions();
+
+                    return;
+                }
+
+                // Start the next round after a short pause
+                setTimeout(shuffle, 80);
+            }
+
+            // Start the rolling name effect
+            cards.forEach(card => {
+                card.classList.add("rolling");
+            });
+
+            updatePositions();
+
+            // Begin the draw
+            setTimeout(shuffle, speed);
+
         });
 
-        // Load a new set of random participants after animation
-        setTimeout(function () {
-            window.location.href = "{% url 'filtering' %}";
-        }, 750);
-    }
-</script> -->
 
-    <!-- 
-    <style>
-    /* Left card shuffle animation */
-    .shuffle-left {
-        animation: moveLeft 0.7s ease;
-    }
-
-    /* Centre card shuffle animation */
-    .shuffle-center {
-        animation: moveCenter 0.7s ease;
-    }
-
-    /* Right card shuffle animation */
-    .shuffle-right {
-        animation: moveRight 0.7s ease;
-    }
-
-    @keyframes moveLeft {
-        50% {
-            transform: translateX(-60px) rotate(-8deg);
-        }
-    }
-
-    @keyframes moveCenter {
-        50% {
-            transform: translateY(-70px) rotate(8deg);
-        }
-    }
-
-    @keyframes moveRight {
-        50% {
-            transform: translateX(60px) rotate(8deg);
-        }
-    }
-</style> -->
-
+    </script>
 </body>
 
 </html>

@@ -161,7 +161,6 @@ def register(request):
 def registration_success(request):
     return render(request,'registration_success.html')
 
-
 # ==========================================
 # BIZCON ADMIN LOGIN
 # ==========================================
@@ -296,14 +295,41 @@ def filtering(request):
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
-    # Select three random participants from the database
+    # Select three unique random participants
     random_participants = list(
         BizconRegistration.objects.order_by('?')[:3]
     )
 
-    # Pass random participants to the template
+    # Get all participants with their complete details for rolling animation
+    all_participants_json = list(
+        BizconRegistration.objects.values(
+            'id',
+            'full_name',
+            'phone_number',
+            'email_address',
+            'address',
+            'created_at'
+        )
+    )
+
+    # Convert the three selected participants into JSON-serializable dictionaries
+    selected_participants_json = [
+        {
+            'id': participant.id,
+            'full_name': participant.full_name,
+            'phone_number': participant.phone_number,
+            'email_address': participant.email_address,
+            'address': participant.address,
+            'created_at': participant.created_at,
+        }
+        for participant in random_participants
+    ]
+    
+    # Pass participant data to the template
     context = {
         'random_participants': random_participants,
+        'all_participants_json': all_participants_json,
+        'selected_participants_json': selected_participants_json,
     }
 
     return render(request, 'filtering.html', context)
