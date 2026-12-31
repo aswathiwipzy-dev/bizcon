@@ -6,19 +6,11 @@ from django.db import models
 
 class BizconRegistration(models.Model):
     full_name = models.CharField(max_length=255)
-
-    # Store the complete international phone number, including country code
     phone_number = models.CharField(max_length=16, unique=True)
-
-    # Email address must be unique
-    email_address = models.EmailField(unique=True)
-
-    # Participant address
+    adults_count = models.PositiveIntegerField(default=1)
+    kids_count = models.PositiveIntegerField(default=0)
     address = models.TextField()
-
-    # Registration date and time
     created_at = models.DateTimeField(auto_now_add=True)
-
     def __str__(self):
         return self.full_name
 

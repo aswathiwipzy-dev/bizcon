@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIZCON - Filtering</title>
+    <title>ICONIC 2K27 - Filtering</title>
 
     <!-- Subar theme CSS -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
@@ -102,6 +102,124 @@
             color: #d99500;
             font-weight: 700;
         }
+        /* Tablet View */
+@media (max-width: 991px) {
+
+    #participantContainer {
+        gap: 12px;
+        min-height: 360px;
+        padding: 25px 5px;
+    }
+
+    .participant-card {
+        flex: 0 0 32%;
+        min-width: 0;
+    }
+
+    .participant-card .card-body {
+        padding: 15px !important;
+    }
+
+    .participant-name {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .participant-card p {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .participant-card.center-card {
+        transform: translateY(-50px);
+    }
+}
+
+
+/* Mobile View */
+@media (max-width: 767px) {
+
+    #participantContainer {
+        gap: 8px;
+        min-height: 280px;
+        padding: 20px 0;
+        align-items: center;
+    }
+
+    .participant-card {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .participant-card .card {
+        min-height: 230px !important;
+        border-radius: 12px !important;
+    }
+
+    .participant-card .card-body {
+        padding: 10px !important;
+    }
+
+    .participant-name {
+        font-size: 14px;
+        margin-bottom: 10px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .participant-card .badge {
+        font-size: 9px;
+        padding: 5px 6px;
+    }
+
+    .participant-card p {
+        font-size: 11px;
+        margin-bottom: 8px !important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .participant-card p i {
+        margin-right: 3px !important;
+    }
+
+    .participant-card small {
+        font-size: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .participant-card.center-card {
+        transform: translateY(-30px);
+    }
+}
+
+
+/* Small Mobile View */
+@media (max-width: 400px) {
+
+    #participantContainer {
+        gap: 5px;
+    }
+
+    .participant-card .card-body {
+        padding: 7px !important;
+    }
+
+    .participant-name {
+        font-size: 12px;
+    }
+
+    .participant-card p {
+        font-size: 10px;
+    }
+
+    .participant-card .badge {
+        font-size: 8px;
+    }
+
+    .participant-card small {
+        font-size: 8px;
+    }
+}
     </style>
 
 </head>
@@ -113,9 +231,10 @@
 
         <!-- Sidebar brand -->
         <div class="tc-sidebar-head">
-            <a href="{% url 'biz_admin_dashboard' %}" class="tc-brand">
-                <img src="{% static 'images/logo-mark.svg' %}" alt="BIZCON" width="30" height="30">
-                BIZCON
+               <a class="tc-brand" href="#">
+                <img src="{% static 'images/logo-mark.webp' %}"
+                     width="150"
+                     alt="ICONIC 2K27 Logo">
             </a>
         </div>
 
@@ -184,8 +303,8 @@
                 <div class="tc-page-heading">
                     <h1>Filtering</h1>
                     <p class="tc-page-subtitle">
-                        Select three random BIZCON participants.
-                    </p>
+    Select three random ICONIC 2K27 participants.
+</p>
                 </div>
             </div>
 

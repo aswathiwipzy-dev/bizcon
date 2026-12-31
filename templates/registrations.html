@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Registrations - BIZCON</title>
+    <title>All Registrations - ICONIC 2K27</title>
 
     <!-- Subar theme CSS files -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
@@ -20,9 +20,10 @@
     <aside class="tc-sidebar">
 
         <div class="tc-sidebar-head">
-            <a href="{% url 'biz_admin_dashboard' %}" class="tc-brand">
-                <img src="{% static 'images/logo-mark.svg' %}" alt="BIZCON" width="30" height="30">
-                BIZCON
+             <a class="tc-brand" href="#">
+                <img src="{% static 'images/logo-mark.webp' %}"
+                     width="150"
+                     alt="ICONIC 2K27 Logo">
             </a>
         </div>
 
@@ -92,8 +93,8 @@
                 <div class="tc-page-heading">
                     <h1>All Registrations</h1>
                     <p class="tc-page-subtitle">
-                        View all registered BIZCON participants.
-                    </p>
+    View all registered ICONIC 2K27 participants.
+</p>
                 </div>
 
                 <!-- Right: Search bar and Back to Dashboard -->
@@ -145,7 +146,8 @@
                                     <th>Sl.No</th>
                                     <th>Full Name</th>
                                     <th>Phone Number</th>
-                                    <th>Email Address</th>
+                                    <th>Adults</th>
+                                    <th>Kids</th>
                                     <th>Address</th>
                                     <th>Registered Date</th>
                                 </tr>
@@ -159,7 +161,8 @@
                                     <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
                                     <td>{{ registration.full_name }}</td>
                                     <td>{{ registration.phone_number }}</td>
-                                    <td>{{ registration.email_address }}</td>
+                                    <td>{{ registration.adults_count|default_if_none:0 }}</td>
+                                    <td>{{ registration.kids_count|default_if_none:0 }}</td>
                                     <td>{{ registration.address }}</td>
                                     <td>{{ registration.created_at|date:"d-m-Y H:i" }}</td>
                                 </tr>
@@ -167,7 +170,7 @@
                                 {% empty %}
 
                                 <tr>
-                                    <td colspan="6" class="text-center text-secondary py-4">
+                                    <td colspan="7" class="text-center text-secondary py-4">
                                         No registrations found.
                                     </td>
                                 </tr>
@@ -206,12 +209,10 @@
                     </div>
                     {% endif %}
 
-                </div> <!-- card-body ends -->
+                </div>
 
-            </div> <!-- card ends -->
-        </div><!-- tc-content ends -->
-
-    </main>
+            </div>
+        </div>
 
     </main>
 

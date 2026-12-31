@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIZCON - Admin Dashboard</title>
+    <title>ICONIC 2K27 - Admin Dashboard</title>
 
     <!-- Subar theme CSS -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
@@ -21,9 +21,10 @@
 
         <!-- Sidebar brand -->
         <div class="tc-sidebar-head">
-            <a href="{% url 'biz_admin_dashboard' %}" class="tc-brand">
-                <img src="{% static 'images/logo-mark.svg' %}" alt="BIZCON" width="30" height="30">
-                BIZCON
+            <a class="tc-brand" href="#">
+                <img src="{% static 'images/logo-mark.webp' %}"
+                     width="150"
+                     alt="ICONIC 2K27 Logo">
             </a>
         </div>
 
@@ -48,7 +49,6 @@
                     </a>
                 </li>
 
-                <!-- Filtering page navigation -->
                 <li class="tc-nav-item">
                     <a href="{% url 'filtering' %}" class="tc-nav-link">
                         <i class="fa-solid fa-filter"></i>
@@ -60,7 +60,7 @@
 
             <div class="tc-nav-section">Account</div>
 
-            <!-- Logout form with CSRF protection -->
+            <!-- Logout form -->
             <form method="POST" action="{% url 'biz_admin_logout' %}">
                 {% csrf_token %}
 
@@ -98,10 +98,11 @@
                 </div>
             </div>
 
-            <!-- Total registrations KPI -->
+            <!-- Dashboard KPI Cards -->
             <div class="row g-3 mb-4">
 
-                <div class="col-12 col-md-6 col-xl-4">
+                <!-- Total Registrations -->
+                <div class="col-12 col-md-6 col-xl-3">
 
                     <div class="card h-100">
                         <div class="card-body">
@@ -115,10 +116,88 @@
                                 </span>
                             </div>
 
-                            <h2 class="mb-0">{{ total_registrations }}</h2>
+                            <h2 class="mb-0">{{ total_registrations|default:0 }}</h2>
 
                             <small class="text-secondary">
                                 Total registered participants
+                            </small>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Total Adults -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <div class="card h-100">
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-secondary">Adults</span>
+
+                                <span class="rounded-circle p-3"
+                                    style="background: var(--tc-active-bg); color: var(--tc-primary);">
+                                    <i class="fa-solid fa-user fa-lg"></i>
+                                </span>
+                            </div>
+
+                            <h2 class="mb-0">{{ total_adults|default:0 }}</h2>
+
+                            <small class="text-secondary">
+                                Adults Accompanying
+                            </small>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Total Kids -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <div class="card h-100">
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-secondary">Kids</span>
+
+                                <span class="rounded-circle p-3"
+                                    style="background: var(--tc-active-bg); color: var(--tc-primary);">
+                                    <i class="fa-solid fa-child fa-lg"></i>
+                                </span>
+                            </div>
+
+                            <h2 class="mb-0">{{ total_kids|default:0 }}</h2>
+
+                            <small class="text-secondary">
+                                Kids Accompanying
+                            </small>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Total Participants -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <div class="card h-100">
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-secondary">Total Participants</span>
+
+                                <span class="rounded-circle p-3"
+                                    style="background: var(--tc-active-bg); color: var(--tc-primary);">
+                                    <i class="fa-solid fa-people-group fa-lg"></i>
+                                </span>
+                            </div>
+
+                            <h2 class="mb-0">{{ total_participants|default:0 }}</h2>
+
+                            <small class="text-secondary">
+                                Adults and kids combined
                             </small>
 
                         </div>
@@ -157,7 +236,8 @@
                                 <tr>
                                     <th>Full Name</th>
                                     <th>Phone Number</th>
-                                    <th>Email Address</th>
+                                    <th>Adults</th>
+                                    <th>Kids</th>
                                     <th>Registration Date</th>
                                 </tr>
                             </thead>
@@ -169,14 +249,15 @@
                                 <tr>
                                     <td>{{ registration.full_name }}</td>
                                     <td>{{ registration.phone_number }}</td>
-                                    <td>{{ registration.email_address }}</td>
+                                    <td>{{ registration.adults_count|default:0 }}</td>
+                                    <td>{{ registration.kids_count|default:0 }}</td>
                                     <td>{{ registration.created_at|date:"d-m-Y H:i" }}</td>
                                 </tr>
 
                                 {% empty %}
 
                                 <tr>
-                                    <td colspan="4" class="text-center text-secondary py-4">
+                                    <td colspan="5" class="text-center text-secondary py-4">
                                         No registrations found.
                                     </td>
                                 </tr>

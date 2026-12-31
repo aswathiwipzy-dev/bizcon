@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.db import IntegrityError
 from django.db.models import Q
+from django.db.models import Sum
 
 from .models import BizconRegistration
 
@@ -24,20 +25,14 @@ def home(request):
 # ==========================================
 
 def check_phone_email(request):
-
-    # Get the complete international phone number from AJAX
     phone = request.GET.get('phone', '').strip()
-    email = request.GET.get('email', '').strip()
 
     response = {
-        'phone_exists': False,
-        'email_exists': False
+        'phone_exists': False
     }
 
-    # Check duplicate phone number, including older records
     if phone:
         if phone.startswith('+91'):
-            # Check both international format and old 10-digit format
             response['phone_exists'] = BizconRegistration.objects.filter(
                 phone_number__in=[phone, phone[3:]]
             ).exists()
@@ -45,12 +40,6 @@ def check_phone_email(request):
             response['phone_exists'] = BizconRegistration.objects.filter(
                 phone_number=phone
             ).exists()
-
-    # Check duplicate email address
-    if email:
-        response['email_exists'] = BizconRegistration.objects.filter(
-            email_address__iexact=email
-        ).exists()
 
     return JsonResponse(response)
 
@@ -65,33 +54,45 @@ def register(request):
         full_name = request.POST.get('full_name', '').strip()
         country_code = request.POST.get('country_code', '').strip()
         mobile_number = request.POST.get('phone_number', '').strip()
-        email = request.POST.get('email_address', '').strip()
+        adults_count = request.POST.get('adults_count', '').strip()
+        kids_count = request.POST.get('kids_count', '').strip()
         address = request.POST.get('address', '').strip()
 
-        # Allow only country codes available in the registration form
         allowed_country_codes = [
             '+91', '+1', '+44', '+971', '+966', '+974',
             '+965', '+968', '+973', '+61', '+65', '+60', '+94'
         ]
 
-        # Check whether all required fields are provided
+        # Required fields validation
         if not all([
-            full_name, country_code, mobile_number, email, address
+            full_name, country_code, mobile_number,
+            adults_count, kids_count, address
         ]):
             messages.error(request, 'Please fill in all required fields.')
             return redirect('home')
 
-        # Validate selected country code
+        # Validate adults and kids count
+        try:
+            adults_count = int(adults_count)
+            kids_count = int(kids_count)
+
+            if adults_count < 1 or kids_count < 0:
+                raise ValueError
+
+        except ValueError:
+            messages.error(request, 'Please enter valid adults and kids count.')
+            return redirect('home')
+
+        # Validate country code
         if country_code not in allowed_country_codes:
             messages.error(request, 'Please select a valid country code.')
             return redirect('home')
 
-        # Validate mobile number format
+        # Validate mobile number
         if not mobile_number.isdigit():
             messages.error(request, 'Please enter a valid mobile number.')
             return redirect('home')
 
-        # Indian mobile numbers must contain 10 digits and start with 6-9
         if country_code == '+91':
             if len(mobile_number) != 10 or mobile_number[0] not in '6789':
                 messages.error(
@@ -100,21 +101,17 @@ def register(request):
                 )
                 return redirect('home')
 
-        # For other countries, accept 4-15 local digits as a basic check
         elif len(mobile_number) < 4 or len(mobile_number) > 15:
             messages.error(request, 'Please enter a valid mobile number.')
             return redirect('home')
 
-        # Combine country code and mobile number
         full_phone_number = country_code + mobile_number
 
-        # E.164 allows a maximum of 15 digits
         if len(full_phone_number.replace('+', '')) > 15:
             messages.error(request, 'Phone number is too long.')
             return redirect('home')
 
-        # Check duplicate phone number and email
-        # Check duplicate phone number, including older Indian records
+        # Check duplicate phone number
         if country_code == '+91':
             phone_exists = BizconRegistration.objects.filter(
                 phone_number__in=[full_phone_number, mobile_number]
@@ -128,28 +125,19 @@ def register(request):
             messages.error(request, 'Phone number already exists.')
             return redirect('home')
 
-        if BizconRegistration.objects.filter(
-            email_address__iexact=email
-        ).exists():
-            messages.error(request, 'Email address already exists.')
-            return redirect('home')
-
         try:
-            # Save registration details with country code
             BizconRegistration.objects.create(
                 full_name=full_name,
                 phone_number=full_phone_number,
-                email_address=email,
+                adults_count=adults_count,
+                kids_count=kids_count,
                 address=address
             )
 
             return redirect('registration_success')
 
         except IntegrityError:
-            messages.error(
-                request,
-                'Phone number or email already exists.'
-            )
+            messages.error(request, 'Phone number already exists.')
             return redirect('home')
 
     return redirect('home')
@@ -214,22 +202,37 @@ def biz_admin_logout(request):
 # ==========================================
 # BIZCON ADMIN DASHBOARD
 # ==========================================
-
 def biz_admin_dashboard(request):
 
     # Allow only logged-in superusers
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
-    # Get total registration count
+    # Total registrations
     total_registrations = BizconRegistration.objects.count()
 
-    # Get latest registrations
-    recent_registrations = BizconRegistration.objects.all()[:10]
+    # Total adults
+    total_adults = BizconRegistration.objects.aggregate(
+        total=Sum('adults_count')
+    )['total'] or 0
+
+    # Total kids
+    total_kids = BizconRegistration.objects.aggregate(
+        total=Sum('kids_count')
+    )['total'] or 0
+
+    # Total participants
+    total_participants = total_adults + total_kids
+
+    # Latest registrations
+    recent_registrations = BizconRegistration.objects.all().order_by('-created_at')[:10]
 
     # Dashboard data
     context = {
         'total_registrations': total_registrations,
+        'total_adults': total_adults,
+        'total_kids': total_kids,
+        'total_participants': total_participants,
         'recent_registrations': recent_registrations,
     }
 
@@ -240,35 +243,25 @@ def biz_admin_dashboard(request):
 # ==========================================
 
 def registrations_list(request):
-    # Allow only logged-in superusers
+
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
-    # Get the search text entered by the admin
     search_query = request.GET.get('q', '').strip()
 
-    # Get all registrations
     registrations = BizconRegistration.objects.all()
 
-    # Search across name, phone, email and address
     if search_query:
         registrations = registrations.filter(
             Q(full_name__icontains=search_query) |
             Q(phone_number__icontains=search_query) |
-            Q(email_address__icontains=search_query) |
             Q(address__icontains=search_query)
         )
 
-    # Display registrations from oldest to newest
     registrations = registrations.order_by('created_at')
 
-    # Display 25 registrations per page
     paginator = Paginator(registrations, 25)
-
-    # Get the current page number
     page_number = request.GET.get('page')
-
-    # Get registrations for the selected page
     page_obj = paginator.get_page(page_number)
 
     context = {
@@ -278,11 +271,6 @@ def registrations_list(request):
         'search_query': search_query,
     }
 
-    # Check whether the request comes from AJAX live search
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return render(request, 'registrations.html', context)
-
-    # Load the complete page for normal requests
     return render(request, 'registrations.html', context)
 
 # ==========================================
@@ -291,41 +279,38 @@ def registrations_list(request):
 
 def filtering(request):
 
-    # Allow only logged-in superusers
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
-    # Select three unique random participants
     random_participants = list(
         BizconRegistration.objects.order_by('?')[:3]
     )
 
-    # Get all participants with their complete details for rolling animation
     all_participants_json = list(
         BizconRegistration.objects.values(
             'id',
             'full_name',
             'phone_number',
-            'email_address',
+            'adults_count',
+            'kids_count',
             'address',
             'created_at'
         )
     )
 
-    # Convert the three selected participants into JSON-serializable dictionaries
     selected_participants_json = [
         {
             'id': participant.id,
             'full_name': participant.full_name,
             'phone_number': participant.phone_number,
-            'email_address': participant.email_address,
+            'adults_count': participant.adults_count,
+            'kids_count': participant.kids_count,
             'address': participant.address,
             'created_at': participant.created_at,
         }
         for participant in random_participants
     ]
-    
-    # Pass participant data to the template
+
     context = {
         'random_participants': random_participants,
         'all_participants_json': all_participants_json,
