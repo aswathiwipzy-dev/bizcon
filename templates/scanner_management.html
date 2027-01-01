@@ -174,6 +174,10 @@
 
                                     <th>Used By</th>
 
+                                    <th>Check-in</th>
+
+                                    <th>Food</th>
+
                                     <th>QR Code</th>
 
                                     <th>Created Date</th>
@@ -246,16 +250,49 @@
 
                                     </td>
 
-                                    <!-- Used By -->
+                                    <!-- Used By - Scanner ID -->
+                                    <td class="py-2">
+{% if scanner.registration_sl_no %}
+    <strong>{{ scanner.registration_sl_no }}</strong>
+{% else %}
+    <span class="text-secondary">—</span>
+{% endif %}
+
+                                    </td>
+
+                                    <!-- Check-in Status -->
                                     <td class="py-2">
 
-                                        {% if scanner.registration %}
+                                        {% if scanner.is_registered %}
 
-                                        {{ scanner.registration.full_name }}
+                                        <span class="badge bg-success">
+                                            Verified
+                                        </span>
 
                                         {% else %}
 
-                                        <span class="text-secondary">—</span>
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <!-- Food Status -->
+                                    <td class="py-2">
+
+                                        {% if scanner.food_taken %}
+
+                                        <span class="badge bg-success">
+                                            Taken
+                                        </span>
+
+                                        {% else %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
 
                                         {% endif %}
 
@@ -329,7 +366,7 @@
 
                                 <tr>
 
-                                    <td colspan="7"
+                                    <td colspan="9"
                                         class="text-center text-secondary py-4">
 
                                         No scanners generated yet.
@@ -343,7 +380,7 @@
                                 <!-- Search Empty Result -->
                                 <tr id="noSearchResult" style="display: none;">
 
-                                    <td colspan="7"
+                                    <td colspan="9"
                                         class="text-center text-secondary py-4">
 
                                         No matching scanners found.

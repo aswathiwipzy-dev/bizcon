@@ -355,7 +355,26 @@ def scanner_management(request):
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
-    scanners = Scanner_db.objects.all().order_by('-created_at')
+    scanners = Scanner_db.objects.select_related(
+        'registration'
+    ).all().order_by('-created_at')
+
+    registrations = list(
+        BizconRegistration.objects.order_by('created_at').values_list(
+            'id', flat=True
+        )
+    )
+
+    registration_sl_numbers = {
+        registration_id: index
+        for index, registration_id in enumerate(registrations, start=1)
+    }
+
+    for scanner in scanners:
+        scanner.registration_sl_no = (
+            registration_sl_numbers.get(scanner.registration_id)
+            if scanner.registration_id else None
+        )
 
     context = {
         'scanners': scanners,
@@ -367,7 +386,6 @@ def scanner_management(request):
     }
 
     return render(request, 'scanner_management.html', context)
-
 
 # ==========================================
 # BULK GENERATE QR CODE / BARCODE

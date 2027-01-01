@@ -104,8 +104,16 @@ def checkin_result(request, phone_number):
             return redirect('checkin_result', phone_number=phone_number)
 
         # Save registration in existing ForeignKey
+        # Save registration and check-in status
         scanner.registration = registration
-        scanner.save(update_fields=['registration'])
+        scanner.is_registered = True
+        scanner.registration_completed = True
+
+        scanner.save(update_fields=[
+            'registration',
+            'is_registered',
+            'registration_completed'
+        ])
 
         # Temporary member mapping
         assigned_members[member_key] = scanner_code
