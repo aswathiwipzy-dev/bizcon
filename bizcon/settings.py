@@ -25,7 +25,10 @@ SECRET_KEY = 'django-insecure-v%i11gq&i9o8j6a5^yjo%wgyme(h2qya!q!naz_o(1zy5p9btq
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [ '*' ]
+CSRF_TRUSTED_ORIGINS = [
+    'https://motel-pens-latex-shine.trycloudflare.com',
+]
 
 # Application definition
 
@@ -130,3 +133,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Media files configuration
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

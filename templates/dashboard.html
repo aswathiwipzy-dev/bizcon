@@ -55,6 +55,12 @@
                         <span>Filtering</span>
                     </a>
                 </li>
+                <li class="tc-nav-item">
+                    <a href="{% url 'scanner_management' %}" class="tc-nav-link">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Scanner Management</span>
+                    </a>
+                </li>
 
             </ul>
 
@@ -98,8 +104,33 @@
                 </div>
             </div>
 
-            <!-- Dashboard KPI Cards -->
             <div class="row g-3 mb-4">
+
+                <!-- Total Participants -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <div class="card h-100">
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-secondary">Total Participants</span>
+
+                                <span class="rounded-circle p-3"
+                                    style="background: var(--tc-active-bg); color: var(--tc-primary);">
+                                    <i class="fa-solid fa-people-group fa-lg"></i>
+                                </span>
+                            </div>
+
+                            <h2 class="mb-0">{{ total_participants|default:0 }}</h2>
+
+                            <small class="text-secondary">
+                               Total Participants
+                            </small>
+
+                        </div>
+                    </div>
+
+                </div>
 
                 <!-- Total Registrations -->
                 <div class="col-12 col-md-6 col-xl-3">
@@ -179,34 +210,7 @@
 
                 </div>
 
-                <!-- Total Participants -->
-                <div class="col-12 col-md-6 col-xl-3">
-
-                    <div class="card h-100">
-                        <div class="card-body">
-
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="text-secondary">Total Participants</span>
-
-                                <span class="rounded-circle p-3"
-                                    style="background: var(--tc-active-bg); color: var(--tc-primary);">
-                                    <i class="fa-solid fa-people-group fa-lg"></i>
-                                </span>
-                            </div>
-
-                            <h2 class="mb-0">{{ total_participants|default:0 }}</h2>
-
-                            <small class="text-secondary">
-                                Adults and kids combined
-                            </small>
-
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
-
             <!-- Recent registrations table -->
             <div class="card">
 

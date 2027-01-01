@@ -31,6 +31,23 @@ urlpatterns = [
 
     # Filtering - Random Participants
     path('biz-admin/filtering/', views.filtering, name='filtering'),
-
+    # Scanner Management
+    path('biz-admin/scanners/',views.scanner_management,name='scanner_management'),
+    # Bulk Generate
+    path('biz-admin/scanners/generate/',views.generate_scanners,name='generate_scanners'),
+    # Scanner Image
+    path('biz-admin/scanners/image/<int:scanner_id>/',views.scanner_image,name='scanner_image'),
+    path(
+        'biz-admin/scanners/download/<int:scanner_id>/<str:code_type>/',
+        views.download_scanner,
+        name='download_scanner'
+    ),
+    path(
+        'biz-admin/scanners/download-all/',
+        views.download_all_scanners,
+        name='download_all_scanners'
+    ),
 
 ]
+
+

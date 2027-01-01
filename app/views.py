@@ -7,8 +7,22 @@ from django.http import JsonResponse
 from django.db import IntegrityError
 from django.db.models import Q
 from django.db.models import Sum
-
-from .models import BizconRegistration
+from django.views.decorators.http import require_POST
+from django.db import transaction
+from .models import *
+import qrcode
+import barcode
+from io import BytesIO
+from barcode.writer import ImageWriter
+from PIL import Image, ImageDraw, ImageFont
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
+from django.core.files.base import ContentFile
+from qrcode.image.styledpil import StyledPilImage
+from qrcode.image.styles.moduledrawers import RoundedModuleDrawer, SquareModuleDrawer
+from qrcode.image.styles.colormasks import SolidFillColorMask
+import zipfile
+from io import BytesIO
 
 # Create your views here.
 
@@ -126,13 +140,15 @@ def register(request):
             return redirect('home')
 
         try:
-            BizconRegistration.objects.create(
+            registration = BizconRegistration.objects.create(
                 full_name=full_name,
                 phone_number=full_phone_number,
                 adults_count=adults_count,
                 kids_count=kids_count,
                 address=address
             )
+
+            request.session['registered_phone'] = registration.phone_number
 
             return redirect('registration_success')
 
@@ -147,7 +163,12 @@ def register(request):
 # ==========================================
 
 def registration_success(request):
-    return render(request,'registration_success.html')
+
+    phone_number = request.session.pop('registered_phone', '')
+
+    return render(request, 'registration_success.html', {
+        'phone_number': phone_number
+    })
 
 # ==========================================
 # BIZCON ADMIN LOGIN
@@ -202,41 +223,44 @@ def biz_admin_logout(request):
 # ==========================================
 # BIZCON ADMIN DASHBOARD
 # ==========================================
+
 def biz_admin_dashboard(request):
 
     # Allow only logged-in superusers
     if not request.user.is_authenticated or not request.user.is_superuser:
         return redirect('biz_admin_login')
 
+    registrations = BizconRegistration.objects.all()
+
     # Total registrations
-    total_registrations = BizconRegistration.objects.count()
+    total_registrations = registrations.count()
 
     # Total adults
-    total_adults = BizconRegistration.objects.aggregate(
+    total_adults = registrations.aggregate(
         total=Sum('adults_count')
     )['total'] or 0
 
     # Total kids
-    total_kids = BizconRegistration.objects.aggregate(
+    total_kids = registrations.aggregate(
         total=Sum('kids_count')
     )['total'] or 0
 
-    # Total participants
-    total_participants = total_adults + total_kids
+    # Total participants = Registrations + Adults + Kids
+    total_participants = total_registrations + total_adults + total_kids
 
     # Latest registrations
-    recent_registrations = BizconRegistration.objects.all().order_by('-created_at')[:10]
+    recent_registrations = registrations.order_by('-created_at')[:10]
 
-    # Dashboard data
     context = {
+        'total_participants': total_participants,
         'total_registrations': total_registrations,
         'total_adults': total_adults,
         'total_kids': total_kids,
-        'total_participants': total_participants,
         'recent_registrations': recent_registrations,
     }
 
     return render(request, 'dashboard.html', context)
+
 
 # ==========================================
 # VIEW ALL REGISTRATIONS
@@ -318,3 +342,366 @@ def filtering(request):
     }
 
     return render(request, 'filtering.html', context)
+
+
+
+# ==========================================
+# SCANNER MANAGEMENT
+# ==========================================
+
+def scanner_management(request):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    scanners = Scanner_db.objects.all().order_by('-created_at')
+
+    context = {
+        'scanners': scanners,
+        'total_scanners': scanners.count(),
+        'total_qr': scanners.exclude(qrcode_image='').count(),
+        'total_barcodes': scanners.exclude(barcode_image='').count(),
+        'assigned_scanners': scanners.filter(registration__isnull=False).count(),
+        'available_scanners': scanners.filter(registration__isnull=True).count(),
+    }
+
+    return render(request, 'scanner_management.html', context)
+
+
+# ==========================================
+# BULK GENERATE QR CODE / BARCODE
+# ==========================================
+
+@require_POST
+def generate_scanners(request):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    quantity = request.POST.get('quantity', '').strip()
+
+    prefix = 'I2K27'
+
+    try:
+        quantity = int(quantity)
+
+        if quantity < 1 or quantity > 500:
+            raise ValueError
+
+    except ValueError:
+        messages.error(request, 'Enter a quantity between 1 and 500.')
+        return redirect('scanner_management')
+
+    existing_numbers = []
+
+    for scanner in Scanner_db.objects.filter(label__startswith=prefix):
+
+        suffix = scanner.label[len(prefix):]
+
+        if suffix.isdigit():
+            existing_numbers.append(int(suffix))
+
+    start_number = max(existing_numbers, default=0) + 1
+
+    for i in range(quantity):
+
+        scanner_id = f'{prefix}{start_number + i:03d}'
+
+        scanner = Scanner_db.objects.create(
+            label=scanner_id,
+            registration=None
+        )
+
+        save_scanner_image(scanner)
+        save_barcode_image(scanner)
+
+    messages.success(
+        request,
+        f'{quantity} scanners generated successfully.'
+    )
+
+    return redirect('scanner_management')
+
+
+# ==========================================
+# GENERATE AND SAVE QR CODE
+# ==========================================
+
+def save_scanner_image(scanner):
+
+    qrurl = scanner.label
+
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=14,
+        border=4
+    )
+
+    qr.add_data(qrurl)
+    qr.make(fit=True)
+
+    img = qr.make_image(
+        image_factory=StyledPilImage,
+        module_drawer=RoundedModuleDrawer(),
+        eye_drawer=SquareModuleDrawer(),
+        color_mask=SolidFillColorMask(
+            front_color=(0, 0, 0),
+            back_color=(255, 255, 255)
+        )
+    ).convert("RGB")
+
+    draw = ImageDraw.Draw(img)
+
+    scanner_name = str(scanner.label or "").strip().upper()
+
+    font = ImageFont.load_default(size=22)
+
+    bbox = draw.textbbox((0, 0), scanner_name, font=font)
+
+    text_width = bbox[2] - bbox[0]
+    text_height = bbox[3] - bbox[1]
+
+    center_x = img.width // 2
+    center_y = img.height // 2
+
+    padding_x = 18
+    padding_y = 12
+
+    box_width = text_width + padding_x * 2
+    box_height = text_height + padding_y * 2
+
+    left = center_x - box_width // 2
+    top = center_y - box_height // 2
+    right = center_x + box_width // 2
+    bottom = center_y + box_height // 2
+
+    draw.rounded_rectangle(
+        (left, top, right, bottom),
+        radius=12,
+        fill="#ffffff"
+    )
+
+    draw.text(
+        (
+            center_x - text_width // 2 - bbox[0],
+            center_y - text_height // 2 - bbox[1]
+        ),
+        scanner_name,
+        font=font,
+        fill="#000000"
+    )
+
+    filename = f'{scanner.label}.png'
+
+    buffer = BytesIO()
+
+    img.save(buffer, format='PNG')
+    buffer.seek(0)
+
+    scanner.qrcode_image.save(
+        filename,
+        ContentFile(buffer.read()),
+        save=True
+    )
+
+    buffer.close()
+
+
+# ==========================================
+# GENERATE AND SAVE BARCODE
+# ==========================================
+
+def save_barcode_image(scanner):
+
+    try:
+        font = ImageFont.truetype("arial.ttf", 24)
+    except OSError:
+        font = ImageFont.load_default()
+
+    text = scanner.label or str(scanner.code)
+
+    code128 = barcode.get_barcode_class('code128')
+
+    barcode_object = code128(
+        text,
+        writer=ImageWriter()
+    )
+
+    image = barcode_object.render(
+        writer_options={
+            'write_text': False,
+            'module_width': 0.3,
+            'module_height': 20,
+            'quiet_zone': 6,
+        }
+    ).convert('RGB')
+
+    bbox = ImageDraw.Draw(image).textbbox(
+        (0, 0), text, font=font
+    )
+
+    text_width = bbox[2] - bbox[0]
+    text_height = bbox[3] - bbox[1]
+
+    new_image = Image.new(
+        'RGB',
+        (image.width, image.height + text_height + 20),
+        'white'
+    )
+
+    new_image.paste(image, (0, 0))
+
+    draw = ImageDraw.Draw(new_image)
+
+    x = (new_image.width - text_width) // 2
+    y = image.height + 5
+
+    draw.text(
+        (x - bbox[0], y - bbox[1]),
+        text,
+        fill='black',
+        font=font
+    )
+
+    buffer = BytesIO()
+
+    new_image.save(buffer, format='PNG')
+    buffer.seek(0)
+
+    scanner.barcode_image.save(
+        f'barcode_{scanner.label}.png',
+        ContentFile(buffer.read()),
+        save=True
+    )
+
+    buffer.close()
+
+
+# ==========================================
+# DOWNLOAD QR CODE / BARCODE
+# ==========================================
+
+def download_scanner(request, scanner_id, code_type):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    scanner = get_object_or_404(Scanner_db, id=scanner_id)
+
+    if code_type == 'qr':
+
+        if not scanner.qrcode_image:
+            save_scanner_image(scanner)
+
+        image = scanner.qrcode_image
+        filename = f'{scanner.label}.png'
+
+    elif code_type == 'barcode':
+
+        if not scanner.barcode_image:
+            save_barcode_image(scanner)
+
+        image = scanner.barcode_image
+        filename = f'barcode_{scanner.label}.png'
+
+    else:
+        return HttpResponse('Invalid code type', status=400)
+
+    with image.open('rb') as file:
+        response = HttpResponse(
+            file.read(),
+            content_type='image/png'
+        )
+
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    return response
+
+
+# ==========================================
+# VIEW SCANNER IMAGE
+# ==========================================
+
+def scanner_image(request, scanner_id):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    scanner = get_object_or_404(Scanner_db, id=scanner_id)
+
+    if not scanner.qrcode_image:
+        save_scanner_image(scanner)
+
+    return redirect(scanner.qrcode_image.url)
+
+
+# ==========================================
+# BULK DOWNLOAD QR CODE / BARCODE
+# ==========================================
+
+def download_all_scanners(request):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    if request.method != 'POST':
+        return redirect('scanner_management')
+
+    code_type = request.POST.get('code_type')
+
+    if code_type not in ['qr', 'barcode']:
+        messages.error(request, 'Please select a valid code type.')
+        return redirect('scanner_management')
+
+    scanners = Scanner_db.objects.all().order_by('label')
+
+    if not scanners.exists():
+        messages.error(request, 'No scanners available for download.')
+        return redirect('scanner_management')
+
+    zip_buffer = BytesIO()
+
+    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+
+        for scanner in scanners:
+
+            if code_type == 'qr':
+
+                if not scanner.qrcode_image:
+                    save_scanner_image(scanner)
+
+                image = scanner.qrcode_image
+                filename = f'{scanner.label}.png'
+
+            else:
+
+                if not scanner.barcode_image:
+                    save_barcode_image(scanner)
+
+                image = scanner.barcode_image
+                filename = f'barcode_{scanner.label}.png'
+
+            if image:
+                with image.open('rb') as image_file:
+                    zip_file.writestr(
+                        filename,
+                        image_file.read()
+                    )
+
+    zip_buffer.seek(0)
+
+    filename = (
+        'ICONIC_2K27_QR_Codes.zip'
+        if code_type == 'qr'
+        else 'ICONIC_2K27_Barcodes.zip'
+    )
+
+    response = HttpResponse(
+        zip_buffer.getvalue(),
+        content_type='application/zip'
+    )
+
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    return response
