@@ -162,6 +162,7 @@ def register(request):
 # REGISTRATION SUCCESS PAGE
 # ==========================================
 
+
 def registration_success(request):
 
     phone_number = request.session.pop('registered_phone', '')

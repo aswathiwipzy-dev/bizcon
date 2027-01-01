@@ -49,3 +49,6 @@ class Scanner_db(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
        return self.label or str(self.code)
+
+
+    

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'app',
+    'checkin',
 ]
 
 MIDDLEWARE = [
@@ -137,3 +138,5 @@ MAILERS = {
 # Media files configuration
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+PASSWORD = '2027'

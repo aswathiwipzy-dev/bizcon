@@ -24,6 +24,7 @@ urlpatterns = [
 
     # BIZCON application URLs
     path('', include('app.urls')),
+    path('checkin/', include('checkin.urls')),
 ]
 
 if settings.DEBUG:
