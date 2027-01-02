@@ -1,9 +1,9 @@
-
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib import messages
 from app.models import *
 from django.http import JsonResponse
+
 
 def checkin_login(request):
     if request.method == 'POST':
@@ -50,11 +50,14 @@ def checkin_verify(request):
     return redirect('checkin_home')
 
 
-
 def checkin_result(request, phone_number):
 
+    is_ajax = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    )
+
     if not request.session.get('checkin_login'):
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        if is_ajax:
             return JsonResponse({
                 'success': False,
                 'message': 'Session expired. Please login again.'
@@ -72,7 +75,7 @@ def checkin_result(request, phone_number):
     ).first()
 
     if not registration:
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        if is_ajax:
             return JsonResponse({
                 'success': False,
                 'message': 'Registration not found.'
@@ -84,18 +87,63 @@ def checkin_result(request, phone_number):
         })
 
     session_key = f'checkin_members_{registration.id}'
-    assigned_members = request.session.get(session_key, {})
+    assigned_members = request.session.get(session_key, {}).copy()
 
-    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    member_details = [
+        {
+            'key': 'registrar',
+            'label': 'Registrar'
+        }
+    ]
+
+    for i in range(1, registration.adults_count + 1):
+        member_details.append({
+            'key': f'adult_{i}',
+            'label': f'Adult {i}'
+        })
+
+    for i in range(1, registration.kids_count + 1):
+        member_details.append({
+            'key': f'kid_{i}',
+            'label': f'Kids {i}'
+        })
+
+    valid_members = [
+        member['key'] for member in member_details
+    ]
+
+    def scan_error(message, status=400):
+        if is_ajax:
+            return JsonResponse({
+                'success': False,
+                'message': message
+            }, status=status)
+
+        messages.error(request, message)
+
+        return redirect(
+            'checkin_result',
+            phone_number=phone_number
+        )
 
     if request.method == 'POST':
 
-        action = request.POST.get('action', '')
+        action = request.POST.get('action', '').strip()
+        member_key = request.POST.get('member_key', '').strip()
 
-        # RE-UPLOAD / RESET QR
-        if action == 'reupload':
+        # REMOVE / RE-UPLOAD INDIVIDUAL SCANNER
+        if action in ['remove', 'reupload']:
+
+            if member_key not in valid_members:
+                return scan_error('Invalid member.')
+
+            scanner_code = assigned_members.get(member_key)
+
+            if not scanner_code:
+                return scan_error('Scanner not assigned.')
 
             Scanner_db.objects.filter(
+                label=scanner_code,
                 registration=registration
             ).update(
                 registration=None,
@@ -103,60 +151,54 @@ def checkin_result(request, phone_number):
                 registration_completed=False
             )
 
-            # Clear previous member mapping
-            if session_key in request.session:
-                del request.session[session_key]
+            assigned_members.pop(member_key, None)
 
+            request.session[session_key] = assigned_members
             request.session.modified = True
-
-            messages.success(
-                request,
-                'Old QR codes reset successfully. Scan new tags.'
-            )
-
-            return redirect(
-                'checkin_result',
-                phone_number=phone_number
-            )
-
-        member_key = request.POST.get('member_key', '').strip()
-        scanner_code = request.POST.get('scanner_code', '').strip()
-
-        valid_members = ['registrar']
-
-        valid_members += [
-            f'adult_{i}'
-            for i in range(1, registration.adults_count + 1)
-        ]
-
-        valid_members += [
-            f'kid_{i}'
-            for i in range(1, registration.kids_count + 1)
-        ]
-
-        def scan_error(message, status=400):
 
             if is_ajax:
                 return JsonResponse({
-                    'success': False,
-                    'message': message
-                }, status=status)
-
-            messages.error(request, message)
+                    'success': True,
+                    'message': 'Scanner reset successfully.',
+                    'member_key': member_key
+                })
 
             return redirect(
                 'checkin_result',
                 phone_number=phone_number
             )
+
+        # FINAL SUBMIT - PARTIAL REGISTRATION ALLOWED
+        if action == 'submit':
+
+            if not assigned_members:
+                return scan_error('Please scan at least one member.')
+
+            if is_ajax:
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Participants registered successfully.'
+                })
+
+            return redirect('checkin_home')
+
+        # SCAN NEW QR
+        scanner_code = request.POST.get(
+            'scanner_code', ''
+        ).strip()
 
         if member_key not in valid_members:
             return scan_error('Invalid member.')
 
         if assigned_members.get(member_key):
-            return scan_error('This member already has a scanner.')
+            return scan_error(
+                'This member already has a scanner.'
+            )
 
         if not scanner_code:
-            return scan_error('Please scan or enter Scanner ID.')
+            return scan_error(
+                'Please scan or enter Scanner ID.'
+            )
 
         try:
             scanner = Scanner_db.objects.get(label=scanner_code)
@@ -165,7 +207,9 @@ def checkin_result(request, phone_number):
             return scan_error('Invalid scanner QR.')
 
         if scanner.registration_id:
-            return scan_error('This scanner is already assigned.')
+            return scan_error(
+                'This scanner is already assigned.'
+            )
 
         if scanner_code in assigned_members.values():
             return scan_error(
@@ -209,31 +253,11 @@ def checkin_result(request, phone_number):
             phone_number=phone_number
         )
 
-    member_details = [
-        {
-            'key': 'registrar',
-            'label': 'Registrar'
-        }
-    ]
-
-    for i in range(1, registration.adults_count + 1):
-        member_details.append({
-            'key': f'adult_{i}',
-            'label': f'Adult {i}'
-        })
-
-    for i in range(1, registration.kids_count + 1):
-        member_details.append({
-            'key': f'kid_{i}',
-            'label': f'Kids {i}'
-        })
-
     members = []
 
     for member in member_details:
 
         scanner_code = assigned_members.get(member['key'])
-
         scanner = None
 
         if scanner_code:

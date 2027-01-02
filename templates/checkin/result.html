@@ -4,7 +4,6 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -16,17 +15,27 @@
 
     <style>
         .tc-auth-main {
-            padding-left: 8px !important;
-            padding-right: 8px !important;
+            padding-left: 4px !important;
+            padding-right: 4px !important;
         }
 
         .tc-au-wrap {
             width: 100%;
             max-width: 650px;
-            padding-left: 4px;
-            padding-right: 4px;
-            margin-left: auto;
-            margin-right: auto;
+            padding-left: 2px;
+            padding-right: 2px;
+            margin: 0 auto;
+        }
+
+        .member-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .member-card .card-body {
+            padding: 10px;
         }
 
         .member-box {
@@ -34,13 +43,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 8px;
+            padding: 6px;
             overflow: hidden;
         }
 
         .member-qr-image {
-            width: 90px;
-            height: 90px;
+            width: 85px;
+            height: 85px;
             object-fit: contain;
             background: white;
             padding: 4px;
@@ -58,15 +67,28 @@
         }
 
         .member-name {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }
 
         .scanner-id {
             font-size: 12px;
             font-weight: 600;
             word-break: break-word;
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .member-actions .btn {
+            flex: 1;
+            padding: 5px 2px;
+            font-size: 11px;
+            white-space: nowrap;
         }
 
         .member-reader {
@@ -92,12 +114,7 @@
             background: #f8f9fa;
             border: 1px solid #dee2e6;
             border-radius: 8px;
-            padding: 12px;
-        }
-
-        .member-box:disabled {
-            opacity: 1;
-            cursor: default;
+            padding: 10px;
         }
 
         .compact-info {
@@ -106,35 +123,68 @@
 
         @media (max-width: 576px) {
             .tc-auth-main {
-                padding-left: 5px !important;
-                padding-right: 5px !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
             }
 
             .tc-au-wrap {
-                padding-left: 2px;
-                padding-right: 2px;
+                padding: 0;
+            }
+
+            .card-body {
+                padding: 8px !important;
+            }
+
+            .member-card .card-body {
+                padding: 5px !important;
             }
 
             .member-box {
-                min-height: 100px;
-                padding: 6px;
+                min-height: 95px;
+                padding: 4px;
+            }
+
+            .member-qr-image {
+                width: 75px;
+                height: 75px;
+            }
+
+            .member-actions {
+                gap: 3px;
+            }
+
+            .member-actions .btn {
+                font-size: 10px;
+                padding: 5px 1px;
+            }
+
+            .row.g-2 {
+                --bs-gutter-x: 6px;
+                --bs-gutter-y: 6px;
             }
         }
-    </style>
+        @media (max-width: 576px) {
 
+    body, #main, .tc-auth-main, .tc-au-wrap {
+        padding: 3px !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+   
+}
+    </style>
 </head>
 
 <body class="tc-bare">
 
     <main id="main" class="tc-auth centered">
-
         <section class="tc-auth-main">
-
             <div class="tc-au-wrap">
 
                 <!-- Header -->
                 <div class="tc-au-head text-center">
-
                     <a class="tc-brand" href="#">
                         <img src="{% static 'images/logo-mark.webp' %}"
                              width="180"
@@ -142,52 +192,40 @@
                     </a>
 
                     <h1>Participant Details</h1>
-
                 </div>
 
                 {% if messages %}
                     {% for message in messages %}
-
                         <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
-
                             {{ message }}
 
                             <button type="button"
                                     class="btn-close"
                                     data-bs-dismiss="alert">
                             </button>
-
                         </div>
-
                     {% endfor %}
                 {% endif %}
 
                 {% if error %}
 
                     <div class="card">
-
                         <div class="card-body p-4 text-center">
-
                             <i class="fa fa-exclamation-circle text-danger fa-3x mb-3"></i>
 
                             <h4>{{ error }}</h4>
 
                             <a href="{% url 'checkin_home' %}"
                                class="btn btn-primary mt-3">
-
                                 Back
-
                             </a>
-
                         </div>
-
                     </div>
 
                 {% else %}
 
                 <!-- Participant Details -->
-                <div class="card mb-3">
-
+                <div class="card mb-2">
                     <div class="card-body p-3">
 
                         <h4 class="mb-2">
@@ -195,83 +233,46 @@
                         </h4>
 
                         <div class="compact-info mb-1">
-
                             <strong>Phone Number:</strong>
                             {{ registration.phone_number }}
-
                         </div>
 
                         <div class="compact-info mb-2">
-
                             <strong>Address:</strong>
                             {{ registration.address }}
-
                         </div>
 
                         <hr class="my-2">
 
                         <div class="row text-center">
-
                             <div class="col-6">
-
                                 <h5 class="mb-0">
                                     {{ registration.adults_count }}
                                 </h5>
-
-                                <small class="text-muted">
-                                    Adults
-                                </small>
-
+                                <small class="text-muted">Adults</small>
                             </div>
 
                             <div class="col-6">
-
                                 <h5 class="mb-0">
                                     {{ registration.kids_count }}
                                 </h5>
-
-                                <small class="text-muted">
-                                    Kids
-                                </small>
-
+                                <small class="text-muted">Kids</small>
                             </div>
-
                         </div>
 
                     </div>
-
                 </div>
 
-                <!-- Re-upload Button -->
-                <div class="mb-3" id="reuploadSection"
-                     {% if not registered_members %}style="display: none;"{% endif %}>
-
-                    <button type="button"
-                            class="btn btn-warning w-100 py-2"
-                            data-bs-toggle="modal"
-                            data-bs-target="#reuploadModal">
-
-                        <i class="fa fa-refresh me-2"></i>
-
-                        Re-upload QR
-
-                    </button>
-
-                </div>
-
-                <!-- Single Scanner Card -->
-                <div class="card mb-3 scanner-card" id="scannerCard">
-
-                    <div class="card-body p-3">
+                <!-- Scanner -->
+                <div class="card mb-2 scanner-card" id="scannerCard">
+                    <div class="card-body p-2">
 
                         <div class="scanner-section">
 
                             <div class="text-center mb-2">
-
                                 <strong id="scanMemberTitle">
                                     Scan Member
                                 </strong>
-
                             </div>
 
                             <video id="memberReader"
@@ -284,8 +285,7 @@
                                  id="scanMessage">
                             </div>
 
-                            <div class="mt-3">
-
+                            <div class="mt-2">
                                 <label class="form-label small fw-semibold">
                                     Or Enter Scanner ID
                                 </label>
@@ -295,53 +295,48 @@
                                        id="scannerInput"
                                        placeholder="Enter Scanner ID"
                                        autocomplete="off">
-
                             </div>
 
                             <button type="button"
                                     class="btn btn-sm btn-outline-secondary w-100 mt-2"
                                     id="cancelScanBtn">
-
                                 Cancel Scan
-
                             </button>
 
                         </div>
 
                     </div>
-
                 </div>
 
-                <!-- Member Check-in Card -->
+                <!-- Member Check-in -->
                 <div class="card">
+                    <div class="card-body p-2">
 
-                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
 
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-
-                            <h5 class="mb-0">
-                                Member Check-in
-                            </h5>
+                            <h5 class="mb-0">Member Check-in</h5>
 
                             <small class="text-muted" id="progressText">
-
                                 {{ registered_members }}/{{ total_members }} Scanned
-
                             </small>
 
                         </div>
 
-                        <div class="row g-2">
+                        <div class="row g-2" id="memberContainer">
 
                             {% for member in members %}
 
-                                <div class="col-6">
+                            <div class="col-6">
 
-                                    {% if member.scanner %}
+                                <div class="card member-card"
+                                     data-key="{{ member.key }}"
+                                     data-label="{{ member.label }}">
 
-                                        <button type="button"
-                                                class="btn btn-success w-100 member-box"
-                                                disabled>
+                                    <div class="card-body">
+
+                                        {% if member.scanner %}
+
+                                        <div class="btn btn-success w-100 member-box">
 
                                             <div class="member-registered">
 
@@ -351,13 +346,13 @@
 
                                                 {% if member.scanner_image %}
 
-                                                    <img src="{{ member.scanner_image }}"
-                                                         alt="Scanner QR"
-                                                         class="member-qr-image">
+                                                <img src="{{ member.scanner_image }}"
+                                                     alt="Scanner QR"
+                                                     class="member-qr-image">
 
                                                 {% else %}
 
-                                                    <i class="fa fa-qrcode fa-3x my-2"></i>
+                                                <i class="fa fa-qrcode fa-3x my-2"></i>
 
                                                 {% endif %}
 
@@ -367,9 +362,31 @@
 
                                             </div>
 
-                                        </button>
+                                        </div>
 
-                                    {% else %}
+                                        <div class="member-actions">
+
+                                            <button type="button"
+                                                    class="btn btn-warning"
+                                                    onclick="resetMember(this, 'reupload')">
+
+                                               
+                                                Re-upload
+
+                                            </button>
+
+                                            <button type="button"
+                                                    class="btn btn-danger"
+                                                    onclick="resetMember(this, 'remove')">
+
+                                                
+                                                Remove
+
+                                            </button>
+
+                                        </div>
+
+                                        {% else %}
 
                                         <button type="button"
                                                 class="btn btn-outline-primary w-100 member-box member-scan-btn"
@@ -377,35 +394,33 @@
                                                 data-member-label="{{ member.label }}">
 
                                             <div>
-
                                                 <i class="fa fa-qrcode fa-2x mb-2"></i>
-
-                                                <div>
-                                                    {{ member.label }}
-                                                </div>
-
+                                                <div>{{ member.label }}</div>
                                             </div>
 
                                         </button>
 
-                                    {% endif %}
+                                        {% endif %}
+
+                                    </div>
 
                                 </div>
+
+                            </div>
 
                             {% endfor %}
 
                         </div>
 
-                        <!-- Final Submit -->
+                        <!-- Submit -->
                         <div class="mt-3">
 
                             <button type="button"
-                                    class="btn btn-primary w-100 py-3"
+                                    class="btn btn-primary w-100 py-2"
                                     id="finalSubmitBtn"
-                                    {% if not all_registered %}disabled{% endif %}>
+                                    {% if registered_members == 0 %}disabled{% endif %}>
 
                                 <i class="fa fa-check-circle me-2"></i>
-
                                 Submit
 
                             </button>
@@ -413,7 +428,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
                 {% endif %}
@@ -423,84 +437,50 @@
                 </p>
 
             </div>
-
         </section>
-
     </main>
 
-    <!-- CSRF Token -->
+    <!-- CSRF -->
     <form id="csrfForm" style="display:none;">
         {% csrf_token %}
     </form>
 
-    <!-- Re-upload Confirmation Modal -->
+    <!-- Reset Confirmation Modal -->
     <div class="modal fade"
-         id="reuploadModal"
+         id="resetModal"
          tabindex="-1"
          aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
-
             <div class="modal-content">
 
-                <div class="modal-body text-center p-4">
+                <div class="modal-body text-center p-3">
 
                     <i class="fa fa-exclamation-triangle text-warning fa-4x mb-3"></i>
 
-                    <h4>Re-upload QR?</h4>
+                    <h4 id="resetTitle">Remove Scanner?</h4>
 
-                    <p class="text-muted">
+                    <p class="text-muted" id="resetDescription"></p>
 
-                        All existing QR assignments for this registration
-                        will be removed and their status will be changed
-                        to Pending.
+                    <div class="d-flex gap-2">
 
-                    </p>
+                        <button type="button"
+                                class="btn btn-outline-secondary w-50"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
 
-                    <p class="text-muted">
+                        <button type="button"
+                                class="btn btn-warning w-50"
+                                id="confirmResetBtn">
+                            Confirm
+                        </button>
 
-                        You can scan new QR tags after resetting.
-
-                    </p>
-
-                    <form method="POST"
-                          action="{% url 'checkin_result' phone_number=phone_number %}">
-
-                        {% csrf_token %}
-
-                        <input type="hidden"
-                               name="action"
-                               value="reupload">
-
-                        <div class="d-flex gap-2">
-
-                            <button type="button"
-                                    class="btn btn-outline-secondary w-50"
-                                    data-bs-dismiss="modal">
-
-                                Cancel
-
-                            </button>
-
-                            <button type="submit"
-                                    class="btn btn-warning w-50">
-
-                                <i class="fa fa-refresh me-1"></i>
-
-                                Confirm
-
-                            </button>
-
-                        </div>
-
-                    </form>
+                    </div>
 
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
     <!-- Final Confirmation Modal -->
@@ -510,457 +490,428 @@
          aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
-
             <div class="modal-content">
 
                 <div class="modal-body text-center p-4">
 
                     <i class="fa fa-check-circle text-success fa-4x mb-3"></i>
 
-                    <h4>Everyone Registered Successfully!</h4>
+                    <h4>Registered Successfully!</h4>
 
                     <p class="text-muted mb-4">
-
-                        All participants have been successfully registered.
-
+                        Scanned participants have been registered successfully.
                     </p>
 
                     <button type="button"
                             class="btn btn-primary w-100"
                             id="confirmHomeBtn">
-
                         OK
-
                     </button>
 
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 
-    <!-- QR Scanner Library -->
     <script src="https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.umd.min.js"></script>
 
     <script>
+        let resetCard = null;
+        let resetAction = null;
 
-        document.addEventListener("DOMContentLoaded", function () {
+        let qrScanner = null;
+        let cameraRunning = false;
+        let activeMemberKey = null;
+        let activeMemberLabel = null;
+        let savingScanner = false;
+        let startingScanner = false;
+        let scanLocked = false;
 
-            const finalSubmitBtn = document.getElementById("finalSubmitBtn");
-            const progressText = document.getElementById("progressText");
+        const finalSubmitBtn = document.getElementById("finalSubmitBtn");
+        const progressText = document.getElementById("progressText");
+        const scannerCard = document.getElementById("scannerCard");
+        const video = document.getElementById("memberReader");
+        const scannerInput = document.getElementById("scannerInput");
+        const scanMessage = document.getElementById("scanMessage");
+        const scanMemberTitle = document.getElementById("scanMemberTitle");
+        const cancelScanBtn = document.getElementById("cancelScanBtn");
 
-            const scannerCard = document.getElementById("scannerCard");
-            const video = document.getElementById("memberReader");
-            const scannerInput = document.getElementById("scannerInput");
-            const scanMessage = document.getElementById("scanMessage");
-            const scanMemberTitle = document.getElementById("scanMemberTitle");
-            const cancelScanBtn = document.getElementById("cancelScanBtn");
+        const csrfToken = document.querySelector(
+            '#csrfForm [name=csrfmiddlewaretoken]'
+        ).value;
 
-            const reuploadSection = document.getElementById("reuploadSection");
+        const totalMembers = Number("{{ total_members|default:0 }}");
+        let registeredCount = Number("{{ registered_members|default:0 }}");
 
-            const totalMembers = Number("{{ total_members|default:0 }}");
-            let registeredCount = Number("{{ registered_members|default:0 }}");
+        const resetModal = new bootstrap.Modal(
+            document.getElementById("resetModal")
+        );
 
-            let qrScanner = null;
-            let cameraRunning = false;
+        const finalModal = new bootstrap.Modal(
+            document.getElementById("finalConfirmModal")
+        );
 
-            let activeMemberKey = null;
-            let activeMemberLabel = null;
+        function showMessage(message, type = "text-muted") {
+            scanMessage.textContent = message;
+            scanMessage.className = "small text-center mt-2 " + type;
+        }
 
-            let savingScanner = false;
-            let startingScanner = false;
+        function updateProgress() {
+            progressText.textContent =
+                registeredCount + "/" + totalMembers + " Scanned";
 
-            let scanLocked = false;
+            finalSubmitBtn.disabled = registeredCount < 1;
+        }
 
-            const finalModalElement = document.getElementById("finalConfirmModal");
+        async function postData(data) {
+            const formData = new FormData();
 
-            if (!finalSubmitBtn) return;
-
-            const finalModal = new bootstrap.Modal(finalModalElement);
-
-
-            function showMessage(message, type = "text-muted") {
-
-                scanMessage.textContent = message;
-                scanMessage.className = "small text-center mt-2 " + type;
-
+            for (const [key, value] of Object.entries(data)) {
+                formData.append(key, value);
             }
 
+            const response = await fetch(window.location.href, {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRFToken": csrfToken
+                },
+                body: formData
+            });
 
-            function updateProgress() {
+            return await response.json();
+        }
 
-                progressText.textContent =
-                    registeredCount + "/" + totalMembers + " Scanned";
+        function getMemberCard(key) {
+            return document.querySelector(
+                '.member-card[data-key="' + key + '"]'
+            );
+        }
 
-                finalSubmitBtn.disabled =
-                    !(registeredCount === totalMembers && totalMembers > 0);
+        function updateMemberButton(memberKey, memberLabel, data) {
+            const card = getMemberCard(memberKey);
 
-                if (reuploadSection) {
+            if (!card) return;
 
-                    reuploadSection.style.display =
-                        registeredCount > 0 ? "block" : "none";
+            const body = card.querySelector(".card-body");
 
-                }
+            body.innerHTML = "";
 
+            const box = document.createElement("div");
+            box.className = "btn btn-success w-100 member-box";
+
+            const content = document.createElement("div");
+            content.className = "member-registered";
+
+            const name = document.createElement("div");
+            name.className = "member-name";
+            name.textContent = memberLabel;
+
+            content.appendChild(name);
+
+            if (data.qr_url) {
+                const image = document.createElement("img");
+                image.src = data.qr_url;
+                image.alt = "Scanner QR";
+                image.className = "member-qr-image";
+                content.appendChild(image);
+            } else {
+                const icon = document.createElement("i");
+                icon.className = "fa fa-qrcode fa-3x my-2";
+                content.appendChild(icon);
             }
 
+            const scannerId = document.createElement("span");
+            scannerId.className = "scanner-id";
+            scannerId.textContent = data.scanner_id;
 
-            function getNextUnscannedMember() {
+            content.appendChild(scannerId);
+            box.appendChild(content);
+            body.appendChild(box);
 
-                const button = document.querySelector(".member-scan-btn");
+            const actions = document.createElement("div");
+            actions.className = "member-actions";
 
-                if (!button) return null;
+            const reupload = document.createElement("button");
+            reupload.type = "button";
+            reupload.className = "btn btn-warning";
+            reupload.innerHTML =
+                '<i class="fa fa-refresh"></i> Re-upload';
 
-                return {
-                    key: button.dataset.memberKey,
-                    label: button.dataset.memberLabel
-                };
+            reupload.addEventListener("click", function () {
+                resetMember(this, "reupload");
+            });
 
-            }
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-danger";
+            remove.innerHTML =
+                '<i class="fa fa-trash"></i> Remove';
 
+            remove.addEventListener("click", function () {
+                resetMember(this, "remove");
+            });
 
-            function updateMemberButton(memberKey, memberLabel, data) {
+            actions.appendChild(reupload);
+            actions.appendChild(remove);
+            body.appendChild(actions);
+        }
 
-                const button = document.querySelector(
-                    '.member-scan-btn[data-member-key="' + memberKey + '"]'
-                );
+        function showPendingCard(card) {
+            const body = card.querySelector(".card-body");
+            const label = card.dataset.label;
+            const key = card.dataset.key;
 
-                if (!button) return;
+            body.innerHTML = "";
 
-                button.className = "btn btn-success w-100 member-box";
-                button.disabled = true;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className =
+                "btn btn-outline-primary w-100 member-box member-scan-btn";
 
-                button.removeAttribute("data-member-key");
-                button.removeAttribute("data-member-label");
+            button.dataset.memberKey = key;
+            button.dataset.memberLabel = label;
 
-                button.innerHTML = "";
+            const content = document.createElement("div");
 
-                const content = document.createElement("div");
-                content.className = "member-registered";
+            const icon = document.createElement("i");
+            icon.className = "fa fa-qrcode fa-2x mb-2";
 
-                const name = document.createElement("div");
-                name.className = "member-name";
-                name.textContent = memberLabel;
+            const name = document.createElement("div");
+            name.textContent = label;
 
-                content.appendChild(name);
+            content.appendChild(icon);
+            content.appendChild(name);
+            button.appendChild(content);
+            body.appendChild(button);
+        }
 
-                if (data.qr_url) {
+        function resetMember(button, action) {
+            if (savingScanner || startingScanner) return;
 
-                    const image = document.createElement("img");
+            resetCard = button.closest(".member-card");
+            resetAction = action;
 
-                    image.src = data.qr_url;
-                    image.alt = "Scanner QR";
-                    image.className = "member-qr-image";
+            const label = resetCard.dataset.label;
 
-                    content.appendChild(image);
+            document.getElementById("resetTitle").textContent =
+                action === "reupload"
+                    ? "Re-upload Scanner?"
+                    : "Remove Scanner?";
 
-                } else {
+            document.getElementById("resetDescription").textContent =
+                action === "reupload"
+                    ? label + " - Current scanner will be reset. You can scan a new QR."
+                    : label + " - Scanner assignment will be removed and changed to Pending.";
 
-                    const icon = document.createElement("i");
-                    icon.className = "fa fa-qrcode fa-3x my-2";
+            resetModal.show();
+        }
 
-                    content.appendChild(icon);
+        document.getElementById("confirmResetBtn")
+            .addEventListener("click", async function () {
 
-                }
+                if (!resetCard || !resetAction) return;
 
-                const scannerId = document.createElement("span");
+                const card = resetCard;
+                const action = resetAction;
 
-                scannerId.className = "scanner-id";
-                scannerId.textContent = data.scanner_id;
-
-                content.appendChild(scannerId);
-
-                button.appendChild(content);
-
-            }
-
-
-            // Create scanner only once and reuse it
-            function createScanner() {
-
-                if (qrScanner) return;
-
-                QrScanner.WORKER_PATH =
-                    "https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner-worker.min.js";
-
-                qrScanner = new QrScanner(
-
-                    video,
-
-                    function (result) {
-
-                        if (
-                            !activeMemberKey ||
-                            savingScanner ||
-                            scanLocked
-                        ) return;
-
-                        const scannerCode = (
-                            typeof result === "string"
-                                ? result
-                                : result.data
-                        ).trim();
-
-                        if (!scannerCode) return;
-
-                        scanLocked = true;
-
-                        saveScanner(
-                            activeMemberKey,
-                            activeMemberLabel,
-                            scannerCode
-                        );
-
-                    },
-
-                    {
-                        preferredCamera: "environment",
-                        maxScansPerSecond: 20,
-                        returnDetailedScanResult: true,
-                        highlightScanRegion: true,
-                        highlightCodeOutline: true,
-                        onDecodeError: function () {}
-                    }
-
-                );
-
-            }
-
-
-            // Stop camera without destroying scanner instance
-            async function stopCamera() {
-
-                if (!qrScanner || !cameraRunning) return;
+                this.disabled = true;
 
                 try {
+                    await closeScanner();
 
-                    await qrScanner.stop();
+                    const data = await postData({
+                        action: action,
+                        member_key: card.dataset.key
+                    });
+
+                    if (!data.success) {
+                        alert(data.message || "Unable to reset scanner.");
+                        return;
+                    }
+
+                    showPendingCard(card);
+
+                    registeredCount = Math.max(0, registeredCount - 1);
+                    updateProgress();
+
+                    resetModal.hide();
+
+                    resetCard = null;
+                    resetAction = null;
+
+                    if (action === "reupload") {
+                        await openMemberScanner(
+                            card.dataset.key,
+                            card.dataset.label
+                        );
+                    }
 
                 } catch (error) {
-
-                    console.log("Camera stop:", error);
-
+                    console.error(error);
+                    alert("Network error. Please try again.");
+                } finally {
+                    this.disabled = false;
                 }
+            });
+
+        function createScanner() {
+            if (qrScanner) return;
+
+            QrScanner.WORKER_PATH =
+                "https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner-worker.min.js";
+
+            qrScanner = new QrScanner(
+                video,
+                function (result) {
+                    if (!activeMemberKey || savingScanner || scanLocked) return;
+
+                    const scannerCode = (
+                        typeof result === "string" ? result : result.data
+                    ).trim();
+
+                    if (!scannerCode) return;
+
+                    scanLocked = true;
+
+                    saveScanner(
+                        activeMemberKey,
+                        activeMemberLabel,
+                        scannerCode
+                    );
+                },
+                {
+                    preferredCamera: "environment",
+                    maxScansPerSecond: 20,
+                    returnDetailedScanResult: true,
+                    highlightScanRegion: true,
+                    highlightCodeOutline: true,
+                    onDecodeError: function () {}
+                }
+            );
+        }
+
+        async function stopCamera() {
+            if (!qrScanner || !cameraRunning) return;
+
+            try {
+                await qrScanner.stop();
+            } catch (error) {
+                console.log(error);
+            }
+
+            cameraRunning = false;
+        }
+
+        async function startCamera() {
+            if (startingScanner || savingScanner) return;
+
+            if (!window.isSecureContext) {
+                showMessage(
+                    "Camera requires HTTPS connection.",
+                    "text-danger"
+                );
+                return;
+            }
+
+            if (typeof QrScanner === "undefined") {
+                showMessage(
+                    "QR Scanner library could not load.",
+                    "text-danger"
+                );
+                return;
+            }
+
+            startingScanner = true;
+
+            try {
+                createScanner();
+
+                if (cameraRunning) {
+                    await stopCamera();
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 150));
+
+                await qrScanner.start();
+
+                cameraRunning = true;
+                scanLocked = false;
+
+                showMessage(
+                    "Camera ready. Scan QR Code.",
+                    "text-success"
+                );
+
+            } catch (error) {
+                console.error(error);
 
                 cameraRunning = false;
 
+                showMessage(
+                    "Camera error: " + error.message,
+                    "text-danger"
+                );
+
+            } finally {
+                startingScanner = false;
             }
+        }
 
+        async function openMemberScanner(memberKey, memberLabel) {
+            activeMemberKey = memberKey;
+            activeMemberLabel = memberLabel;
 
-            // Start or restart same camera scanner
-            async function startCamera() {
+            scannerCard.classList.add("active");
+            scanMemberTitle.textContent = "Scan " + memberLabel;
 
-                if (startingScanner || savingScanner) return;
+            scannerInput.value = "";
+            scanLocked = false;
 
-                if (!window.isSecureContext) {
+            showMessage("");
 
+            scannerCard.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            await startCamera();
+        }
+
+        async function closeScanner() {
+            await stopCamera();
+
+            scannerCard.classList.remove("active");
+
+            activeMemberKey = null;
+            activeMemberLabel = null;
+
+            scannerInput.value = "";
+            scanLocked = false;
+
+            showMessage("");
+        }
+
+        async function saveScanner(memberKey, memberLabel, scannerCode) {
+            if (savingScanner || !scannerCode) return;
+
+            savingScanner = true;
+
+            await stopCamera();
+
+            showMessage("Saving...", "text-primary");
+
+            try {
+                const data = await postData({
+                    member_key: memberKey,
+                    scanner_code: scannerCode
+                });
+
+                if (!data.success) {
                     showMessage(
-                        "Camera requires HTTPS connection.",
-                        "text-danger"
-                    );
-
-                    return;
-
-                }
-
-                if (typeof QrScanner === "undefined") {
-
-                    showMessage(
-                        "QR Scanner library could not load.",
-                        "text-danger"
-                    );
-
-                    return;
-
-                }
-
-                startingScanner = true;
-
-                try {
-
-                    createScanner();
-
-                    if (cameraRunning) {
-                        await stopCamera();
-                    }
-
-                    await new Promise(resolve => setTimeout(resolve, 150));
-
-                    await qrScanner.start();
-
-                    cameraRunning = true;
-
-                    showMessage(
-                        "Camera ready. Scan QR Code.",
-                        "text-success"
-                    );
-
-                    scanLocked = false;
-
-                } catch (error) {
-
-                    console.error("Camera start error:", error);
-
-                    cameraRunning = false;
-
-                    if (error.name === "NotAllowedError") {
-
-                        showMessage(
-                            "Camera permission denied. Allow camera access.",
-                            "text-danger"
-                        );
-
-                    } else if (error.name === "NotFoundError") {
-
-                        showMessage(
-                            "No camera found.",
-                            "text-danger"
-                        );
-
-                    } else {
-
-                        showMessage(
-                            "Camera restart failed: " + error.message,
-                            "text-danger"
-                        );
-
-                    }
-
-                } finally {
-
-                    startingScanner = false;
-
-                }
-
-            }
-
-
-            async function openMemberScanner(memberKey, memberLabel) {
-
-                activeMemberKey = memberKey;
-                activeMemberLabel = memberLabel;
-
-                scannerCard.classList.add("active");
-
-                scanMemberTitle.textContent = "Scan " + memberLabel;
-
-                scannerInput.value = "";
-
-                scanLocked = false;
-
-                showMessage("");
-
-                await startCamera();
-
-            }
-
-
-            async function saveScanner(memberKey, memberLabel, scannerCode) {
-
-                if (savingScanner || !scannerCode) return;
-
-                savingScanner = true;
-
-                await stopCamera();
-
-                showMessage("Saving...", "text-primary");
-
-                const formData = new FormData();
-
-                formData.append("member_key", memberKey);
-                formData.append("scanner_code", scannerCode);
-
-                const csrfToken = document.querySelector(
-                    '#csrfForm [name=csrfmiddlewaretoken]'
-                ).value;
-
-                try {
-
-                    const response = await fetch(
-                        window.location.href,
-                        {
-                            method: "POST",
-                            headers: {
-                                "X-Requested-With": "XMLHttpRequest",
-                                "X-CSRFToken": csrfToken
-                            },
-                            body: formData
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok || !data.success) {
-
-                        showMessage(
-                            data.message || "Unable to save scanner.",
-                            "text-danger"
-                        );
-
-                        savingScanner = false;
-                        scanLocked = false;
-
-                        await startCamera();
-
-                        return;
-
-                    }
-
-                    // Update completed member
-                    updateMemberButton(memberKey, memberLabel, data);
-
-                    registeredCount++;
-
-                    updateProgress();
-
-                    // Automatically select next member
-                    const nextMember = getNextUnscannedMember();
-
-                    if (nextMember) {
-
-                        activeMemberKey = nextMember.key;
-                        activeMemberLabel = nextMember.label;
-
-                        scanMemberTitle.textContent =
-                            "Scan " + nextMember.label;
-
-                        scannerInput.value = "";
-
-                        showMessage("");
-
-                        savingScanner = false;
-
-                        // Automatically restart camera for next member
-                        await startCamera();
-
-                    } else {
-
-                        // All members completed
-                        activeMemberKey = null;
-                        activeMemberLabel = null;
-
-                        savingScanner = false;
-
-                        scannerInput.value = "";
-
-                        scannerCard.classList.remove("active");
-
-                        showMessage("");
-
-                        await stopCamera();
-
-                    }
-
-                } catch (error) {
-
-                    console.error("Save error:", error);
-
-                    showMessage(
-                        "Network error. Please try again.",
+                        data.message || "Unable to save scanner.",
                         "text-danger"
                     );
 
@@ -968,41 +919,52 @@
                     scanLocked = false;
 
                     await startCamera();
-
+                    return;
                 }
 
+                updateMemberButton(memberKey, memberLabel, data);
+
+                registeredCount++;
+                updateProgress();
+
+                savingScanner = false;
+
+                // Stop after each scan.
+                // User can scan another member or submit immediately.
+                await closeScanner();
+
+            } catch (error) {
+                console.error(error);
+
+                savingScanner = false;
+                scanLocked = false;
+
+                showMessage(
+                    "Network error. Please try again.",
+                    "text-danger"
+                );
+
+                await startCamera();
             }
+        }
 
+        // Member scan button
+        document.addEventListener("click", async function (event) {
+            const button = event.target.closest(".member-scan-btn");
 
-            // Member button click
-            document.querySelectorAll(".member-scan-btn").forEach(
-                function (button) {
+            if (!button || savingScanner || startingScanner) return;
 
-                    button.addEventListener("click", async function () {
+            await stopCamera();
 
-                        if (savingScanner || startingScanner) return;
-
-                        await stopCamera();
-
-                        await openMemberScanner(
-                            this.dataset.memberKey,
-                            this.dataset.memberLabel
-                        );
-
-                        scannerCard.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-
-                    });
-
-                }
+            await openMemberScanner(
+                button.dataset.memberKey,
+                button.dataset.memberLabel
             );
+        });
 
-
-            // Manual Scanner ID
+        // Manual Scanner ID
+        if (scannerInput) {
             scannerInput.addEventListener("keydown", function (event) {
-
                 if (event.key !== "Enter") return;
 
                 event.preventDefault();
@@ -1010,14 +972,11 @@
                 const scannerCode = this.value.trim();
 
                 if (!scannerCode) {
-
                     showMessage(
                         "Please enter Scanner ID.",
                         "text-danger"
                     );
-
                     return;
-
                 }
 
                 if (!activeMemberKey || savingScanner) return;
@@ -1029,56 +988,54 @@
                     activeMemberLabel,
                     scannerCode
                 );
-
             });
+        }
 
-
-            // Cancel Scanner
+        // Cancel Scanner
+        if (cancelScanBtn) {
             cancelScanBtn.addEventListener("click", async function () {
-
-                await stopCamera();
-
-                scannerCard.classList.remove("active");
-
-                activeMemberKey = null;
-                activeMemberLabel = null;
-
-                scannerInput.value = "";
-
-                scanLocked = false;
-
-                showMessage("");
-
+                if (savingScanner || startingScanner) return;
+                await closeScanner();
             });
+        }
 
+        // Final Submit
+        if (finalSubmitBtn) {
+            finalSubmitBtn.addEventListener("click", async function () {
+                if (this.disabled || savingScanner || startingScanner) return;
 
-            // Final Submit
-            finalSubmitBtn.addEventListener("click", function () {
+                await closeScanner();
 
-                if (this.disabled) return;
+                this.disabled = true;
 
-                finalModal.show();
+                try {
+                    const data = await postData({
+                        action: "submit"
+                    });
 
-            });
+                    if (data.success) {
+                        finalModal.show();
+                    } else {
+                        alert(data.message || "Unable to submit.");
+                    }
 
-
-            // Confirmation OK -> Home
-            document.getElementById("confirmHomeBtn").addEventListener(
-                "click",
-                function () {
-
-                    window.location.href = "{% url 'checkin_home' %}";
-
+                } catch (error) {
+                    console.error(error);
+                    alert("Network error. Please try again.");
+                } finally {
+                    updateProgress();
                 }
-            );
+            });
+        }
 
+        // Confirmation OK -> Home
+        document.getElementById("confirmHomeBtn")
+            .addEventListener("click", function () {
+                window.location.href = "{% url 'checkin_home' %}";
+            });
 
-            updateProgress();
-
-        });
-
+        updateProgress();
     </script>
 
 </body>
-
 </html>
