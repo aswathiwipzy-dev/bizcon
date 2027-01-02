@@ -826,3 +826,137 @@ def export_registrations_excel(request):
     )
 
     return response
+
+
+def registration_detail(request, registration_id):
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    registration = get_object_or_404(
+        BizconRegistration,
+        id=registration_id
+    )
+
+    scanners = Scanner_db.objects.filter(
+        registration=registration
+    ).order_by('created_at')
+
+    members = []
+
+    members.append({
+        'label': 'Registrar',
+        'scanner': scanners[0] if scanners.exists() else None
+    })
+
+    for i in range(1, registration.adults_count + 1):
+        members.append({
+            'label': f'Adult {i}',
+            'scanner': None
+        })
+
+    for i in range(1, registration.kids_count + 1):
+        members.append({
+            'label': f'Kids {i}',
+            'scanner': None
+        })
+
+    return render(request, 'registration_detail.html', {
+        'registration': registration,
+        'scanners': scanners,
+        'members': members,
+    })
+
+@require_POST
+def admin_scanner_action(request, registration_id):
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return JsonResponse({
+            'success': False,
+            'message': 'Unauthorized access.'
+        }, status=403)
+
+    registration = get_object_or_404(
+        BizconRegistration,
+        id=registration_id
+    )
+
+    action = request.POST.get('action')
+    scanner_id = request.POST.get('scanner_id')
+    scanner_code = request.POST.get('scanner_code', '').strip()
+
+    old_scanner = get_object_or_404(
+        Scanner_db,
+        id=scanner_id,
+        registration=registration
+    )
+
+    if action == 'remove':
+        old_scanner.registration = None
+        old_scanner.is_registered = False
+        old_scanner.registration_completed = False
+        old_scanner.save(update_fields=[
+            'registration',
+            'is_registered',
+            'registration_completed'
+        ])
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Scanner removed successfully.'
+        })
+
+    if action == 'reupload':
+        if not scanner_code:
+            return JsonResponse({
+                'success': False,
+                'message': 'Please scan or enter Scanner ID.'
+            })
+
+        new_scanner = Scanner_db.objects.filter(
+            label=scanner_code
+        ).first()
+
+        if not new_scanner:
+            return JsonResponse({
+                'success': False,
+                'message': 'Invalid scanner QR.'
+            })
+
+        if new_scanner.id != old_scanner.id and new_scanner.registration_id:
+            return JsonResponse({
+                'success': False,
+                'message': 'This scanner is already assigned.'
+            })
+
+        old_scanner.registration = None
+        old_scanner.is_registered = False
+        old_scanner.registration_completed = False
+        old_scanner.save(update_fields=[
+            'registration',
+            'is_registered',
+            'registration_completed'
+        ])
+
+        new_scanner.registration = registration
+        new_scanner.is_registered = True
+        new_scanner.registration_completed = True
+        new_scanner.save(update_fields=[
+            'registration',
+            'is_registered',
+            'registration_completed'
+        ])
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Scanner re-uploaded successfully.',
+            'scanner_id': new_scanner.label,
+            'qr_url': (
+                new_scanner.qrcode_image.url
+                if new_scanner.qrcode_image else ''
+            ),
+            'scanner_db_id': new_scanner.id
+        })
+
+    return JsonResponse({
+        'success': False,
+        'message': 'Invalid action.'
+    })

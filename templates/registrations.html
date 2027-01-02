@@ -161,6 +161,7 @@
                                     <th>Kids</th>
                                     <th>Address</th>
                                     <th>Registered Date</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
 
@@ -169,21 +170,27 @@
                                 {% for registration in registrations %}
 
                                 <tr>
-                                    <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
-                                    <td>{{ registration.full_name }}</td>
-                                    <td>{{ registration.phone_number }}</td>
-                                    <td>{{ registration.adults_count|default_if_none:0 }}</td>
-                                    <td>{{ registration.kids_count|default_if_none:0 }}</td>
-                                    <td>{{ registration.address }}</td>
-                                    <td>{{ registration.created_at|date:"d-m-Y H:i" }}</td>
-                                </tr>
+    <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+    <td>{{ registration.full_name }}</td>
+    <td>{{ registration.phone_number }}</td>
+    <td>{{ registration.adults_count|default_if_none:0 }}</td>
+    <td>{{ registration.kids_count|default_if_none:0 }}</td>
+    <td>{{ registration.address }}</td>
+    <td>{{ registration.created_at|date:"d-m-Y H:i" }}</td>
+    <td>
+        <a href="{% url 'registration_detail' registration.id %}"
+           class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-eye me-1"></i> View
+        </a>
+    </td>
+</tr>
 
                                 {% empty %}
 
                                 <tr>
-                                    <td colspan="7" class="text-center text-secondary py-4">
-                                        No registrations found.
-                                    </td>
+                                   <td colspan="8" class="text-center text-secondary py-4">
+    No registrations found.
+</td>
                                 </tr>
 
                                 {% endfor %}

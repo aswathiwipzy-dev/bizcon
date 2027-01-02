@@ -39,6 +39,12 @@ urlpatterns = [
     path('biz-admin/scanners/image/<int:scanner_id>/',views.scanner_image,name='scanner_image'),
     path('biz-admin/scanners/download/<int:scanner_id>/<str:code_type>/',views.download_scanner,name='download_scanner'),
     path('biz-admin/scanners/download-all/',views.download_all_scanners,name='download_all_scanners'),
+    path('biz-admin/registrations/<int:registration_id>/',views.registration_detail,name='registration_detail'),
+    path(
+    'biz-admin/registrations/<int:registration_id>/scanner-action/',
+    views.admin_scanner_action,
+    name='admin_scanner_action'
+),
 
 ]
 
