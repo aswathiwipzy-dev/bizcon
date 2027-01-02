@@ -23,7 +23,8 @@ from qrcode.image.styles.moduledrawers import RoundedModuleDrawer, SquareModuleD
 from qrcode.image.styles.colormasks import SolidFillColorMask
 import zipfile
 from io import BytesIO
-
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 # Create your views here.
 
 # ==========================================
@@ -249,6 +250,16 @@ def biz_admin_dashboard(request):
     # Total participants = Registrations + Adults + Kids
     total_participants = total_registrations + total_adults + total_kids
 
+    # Total Check-in
+    total_checkins = Scanner_db.objects.filter(
+        is_registered=True
+    ).count()
+
+    # Total Food Taken
+    total_food_taken = Scanner_db.objects.filter(
+        food_taken=True
+    ).count()
+
     # Latest registrations
     recent_registrations = registrations.order_by('-created_at')[:10]
 
@@ -257,11 +268,12 @@ def biz_admin_dashboard(request):
         'total_registrations': total_registrations,
         'total_adults': total_adults,
         'total_kids': total_kids,
+        'total_checkins': total_checkins,
+        'total_food_taken': total_food_taken,
         'recent_registrations': recent_registrations,
     }
 
     return render(request, 'dashboard.html', context)
-
 
 # ==========================================
 # VIEW ALL REGISTRATIONS
@@ -722,5 +734,95 @@ def download_all_scanners(request):
     )
 
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    return response
+
+# ==========================================
+# DOWNLOAD ALL REGISTRATIONS - EXCEL
+# ==========================================
+
+def export_registrations_excel(request):
+
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('biz_admin_login')
+
+    search_query = request.GET.get('q', '').strip()
+
+    registrations = BizconRegistration.objects.all()
+
+    if search_query:
+        registrations = registrations.filter(
+            Q(full_name__icontains=search_query) |
+            Q(phone_number__icontains=search_query) |
+            Q(address__icontains=search_query)
+        )
+
+    registrations = registrations.order_by('created_at')
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = 'Registrations'
+
+    headers = [
+        'Sl.No',
+        'Full Name',
+        'Phone Number',
+        'Adults',
+        'Kids',
+        'Address',
+        'Registered Date'
+    ]
+
+    worksheet.append(headers)
+
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color='FFFFFF')
+        cell.fill = PatternFill(
+            start_color='07165F',
+            end_color='07165F',
+            fill_type='solid'
+        )
+        cell.alignment = Alignment(horizontal='center')
+
+    for index, registration in enumerate(registrations, start=1):
+        worksheet.append([
+            index,
+            registration.full_name,
+            registration.phone_number,
+            registration.adults_count or 0,
+            registration.kids_count or 0,
+            registration.address,
+            registration.created_at.strftime('%d-%m-%Y %H:%M')
+            if registration.created_at else ''
+        ])
+
+    column_widths = {
+        'A': 10,
+        'B': 25,
+        'C': 20,
+        'D': 12,
+        'E': 12,
+        'F': 40,
+        'G': 22,
+    }
+
+    for column, width in column_widths.items():
+        worksheet.column_dimensions[column].width = width
+
+    worksheet.freeze_panes = 'A2'
+    worksheet.auto_filter.ref = worksheet.dimensions
+
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+
+    response = HttpResponse(
+        output.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="ICONIC_2K27_Registrations.xlsx"'
+    )
 
     return response

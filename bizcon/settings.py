@@ -27,7 +27,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = [ '*' ]
 CSRF_TRUSTED_ORIGINS = [
-    'https://motel-pens-latex-shine.trycloudflare.com',
+    'https://*.trycloudflare.com',
 ]
 
 # Application definition
@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'app',
     'checkin',
+    'food',
 ]
 
 MIDDLEWARE = [

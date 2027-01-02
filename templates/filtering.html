@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -6,620 +7,951 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ICONIC 2K27 - Filtering</title>
 
-    <!-- Subar theme CSS -->
+    <title>ICONIC 2K27 - Random Draw</title>
+
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
 
     <style>
-        /* Main participant card container */
-
-        /* Main area for the three participant cards */
-        #participantContainer {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            width: 100%;
-            min-height: 400px;
-            padding: 30px 10px;
-            overflow: visible;
+        :root {
+            --draw-primary: var(--tc-primary, #07165F);
+            --draw-accent: #fead01;
+            --draw-blue: #3156a3;
+            --draw-light-blue: #edf2ff;
+            --draw-bg: #f4f6fc;
+            --draw-text: #24365b;
+            --draw-muted: #8290aa;
+            --draw-border: #e5eaf4;
         }
 
-        /* Keep all three cards at equal width */
+        * {
+            box-sizing: border-box;
+        }
 
-        /* Participant card base positioning */
-        .participant-card {
-            flex: 0 0 32%;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--draw-text);
+            background:
+                radial-gradient(circle at 50% 25%, rgba(49,86,163,0.08), transparent 38%),
+                linear-gradient(135deg, #f4f6fc, #edf1fa);
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+
+        .draw-header {
+            width: 100%;
+            min-height: 76px;
+            padding: 13px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-bottom: 1px solid var(--draw-border);
+            box-shadow: 0 3px 15px rgba(7,22,95,0.04);
+        }
+
+        .header-brand img {
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 19px;
+            border: 1px solid var(--draw-border);
+            border-radius: 8px;
+            color: var(--draw-primary);
+            background: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .dashboard-link:hover {
+            color: #fff;
+            background: var(--draw-primary);
+            border-color: var(--draw-primary);
+        }
+
+        /* Main */
+
+        .draw-main {
+            width: 92%;
+            max-width: 1150px;
+            margin: auto;
+            padding: 65px 0 30px;
+            text-align: center;
+        }
+
+        .event-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border: 1px solid rgba(254,173,1,0.45);
+            border-radius: 30px;
+            color: var(--draw-primary);
+            background: rgba(254,173,1,0.12);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .event-label i {
+            color: #d99a00;
+            font-size: 14px;
+        }
+
+        .main-title {
+            margin: 25px 0 10px;
+            color: var(--draw-primary);
+            font-size: clamp(36px, 5vw, 60px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+        }
+
+        .main-title span {
+            color: #d99a00;
+        }
+
+        .main-subtitle {
+            margin-bottom: 40px;
+            color: var(--draw-muted);
+            font-size: 14px;
+        }
+
+        /* Draw Stage */
+
+        .draw-stage {
+            position: relative;
+            padding: 42px 35px 38px;
+            border: 1px solid var(--draw-border);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 18px 55px rgba(7,22,95,0.07);
+            overflow: hidden;
+        }
+
+        .draw-stage::before {
+            content: "";
+            position: absolute;
+            top: -190px;
+            left: 50%;
+            width: 360px;
+            height: 360px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: rgba(254,173,1,0.12);
+            filter: blur(55px);
+            pointer-events: none;
+        }
+
+        .stage-top {
             position: relative;
             z-index: 1;
-            transform: translateY(0);
-            will-change: transform;
+            margin-bottom: 35px;
         }
 
-        /* Keep centre card elevated */
-        .participant-card.center-card {
-            transform: translateY(-80px);
-            z-index: 3;
+        .stage-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            border: 1px solid rgba(49,86,163,0.12);
+            border-radius: 17px;
+            color: var(--draw-blue);
+            background: var(--draw-light-blue);
+            font-size: 25px;
         }
 
-        /* Smooth card movement */
-        .participant-card .card {
+        .stage-top h4 {
+            margin-bottom: 10px;
+            color: var(--draw-primary);
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .stage-top p {
+            margin: 0;
+            color: var(--draw-muted);
+            font-size: 13px;
+        }
+
+        /* Participant Display */
+
+        .participant-display {
             position: relative;
-            border-radius: 16px;
-            backface-visibility: hidden;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
         }
 
-        /* Rolling name animation */
+        .participant-slot {
+            position: relative;
+            min-width: 0;
+            padding: 28px 15px;
+            border: 1px solid var(--draw-border);
+            border-radius: 15px;
+            background: #f9faff;
+            transition: 0.3s;
+            overflow: hidden;
+        }
+
+        /* Position Number Watermark - Only After Selection */
+
+        .slot-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #07165F;
+            font-size: 190px;
+            font-weight: 900;
+            line-height: 1;
+            opacity: 0.055;
+            filter: blur(2px);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            animation: watermarkAppear 0.8s ease forwards;
+        }
+
+        @keyframes watermarkAppear {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 0.055;
+            }
+        }
+
+        .slot-number,
+        .slot-icon,
+        .participant-name,
+        .participant-extra {
+            position: relative;
+            z-index: 1;
+        }
+
+        .slot-number {
+            display: block;
+            margin-bottom: 22px;
+            color: var(--draw-blue);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .slot-icon {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 1px solid rgba(49,86,163,0.15);
+            border-radius: 50%;
+            color: var(--draw-blue);
+            background: var(--draw-light-blue);
+            font-size: 25px;
+        }
+
         .participant-name {
-            transition: opacity 0.1s ease;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--draw-primary);
+            font-size: clamp(15px, 2vw, 21px);
+            font-weight: 800;
+            overflow-wrap: anywhere;
         }
 
-        .participant-card.rolling .participant-name {
-            color: #fead01;
-            animation: nameRoll 0.15s linear infinite;
+        .participant-extra {
+            min-height: 20px;
+            margin-top: 8px;
+            color: var(--draw-muted);
+            font-size: 11px;
+            overflow-wrap: anywhere;
         }
 
-        @keyframes nameRoll {
-            0% {
+        /* Rolling Animation */
+
+        .participant-display.rolling .participant-slot {
+            border-color: rgba(49,86,163,0.25);
+            background: #f1f5ff;
+        }
+
+        .participant-display.rolling .participant-name {
+            color: var(--draw-blue);
+            animation: nameFlicker 0.2s infinite alternate;
+        }
+
+        .participant-display.rolling .slot-icon {
+            animation: iconSpin 1s linear infinite;
+        }
+
+        @keyframes nameFlicker {
+            from {
                 opacity: 0.4;
-                transform: translateY(-5px);
+                transform: translateY(-3px);
             }
 
-            100% {
+            to {
                 opacity: 1;
-                transform: translateY(5px);
+                transform: translateY(3px);
             }
         }
 
-        /* Winner card highlight animation */
-        .participant-card.winner-card .card {
-            border: 2px solid #fead01;
-            box-shadow: 0 0 20px rgba(254, 173, 1, 0.5);
-            animation: winnerPop 0.7s ease;
-        }
-
-        /* Winner card pop effect */
-        @keyframes winnerPop {
-            0% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.06);
-            }
-
-            100% {
-                transform: scale(1);
+        @keyframes iconSpin {
+            to {
+                transform: rotate(360deg);
             }
         }
 
-        /* Winner name highlight */
-        .participant-card.winner-card .participant-name {
-            color: #d99500;
+        /* Winner */
+
+        .participant-slot.winner {
+            border: 1px solid rgba(254,173,1,0.7);
+            background: #fffaf0;
+            box-shadow: 0 8px 25px rgba(254,173,1,0.13);
+        }
+
+        .participant-slot.winner .slot-icon {
+            color: #fff;
+            background: #d99a00;
+            border-color: #d99a00;
+            box-shadow: 0 5px 18px rgba(217,154,0,0.2);
+        }
+
+        .participant-slot.winner .participant-name {
+            color: #b47a00;
+        }
+
+        .participant-slot.winner .slot-number {
+            color: #b47a00;
+        }
+
+        /* Button */
+
+        .draw-controls {
+            position: relative;
+            z-index: 1;
+            margin-top: 38px;
+        }
+
+        .start-draw-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-width: 300px;
+            padding: 17px 28px;
+            border: none;
+            border-radius: 9px;
+            color: #fff;
+            background: var(--draw-primary);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-decoration: none;
+            text-transform: uppercase;
+            box-shadow: 0 9px 25px rgba(7,22,95,0.18);
+            transition: 0.25s;
+            cursor: pointer;
+        }
+
+        .start-draw-btn i {
+            color: var(--draw-accent);
+            font-size: 16px;
+        }
+
+        .start-draw-btn:hover {
+            color: var(--draw-primary);
+            background: var(--draw-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(254,173,1,0.25);
+        }
+
+        .start-draw-btn:hover i {
+            color: var(--draw-primary);
+        }
+
+        .start-draw-btn.disabled {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .draw-status {
+            min-height: 22px;
+            margin-top: 20px;
+            color: var(--draw-muted);
+            font-size: 11px;
             font-weight: 700;
+            letter-spacing: 1px;
         }
-        /* Tablet View */
-@media (max-width: 991px) {
 
-    #participantContainer {
-        gap: 12px;
-        min-height: 360px;
-        padding: 25px 5px;
-    }
+        .draw-status.success {
+            color: #b47a00;
+        }
 
-    .participant-card {
-        flex: 0 0 32%;
-        min-width: 0;
-    }
+        /* Footer */
 
-    .participant-card .card-body {
-        padding: 15px !important;
-    }
+        .draw-footer {
+            padding: 30px 10px;
+            color: var(--draw-muted);
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
 
-    .participant-name {
-        font-size: 18px;
-        overflow-wrap: anywhere;
-    }
+        /* Responsive */
 
-    .participant-card p {
-        font-size: 13px;
-        overflow-wrap: anywhere;
-    }
+        @media (max-width: 767px) {
 
-    .participant-card.center-card {
-        transform: translateY(-50px);
-    }
-}
+            .draw-header {
+                padding: 13px 4%;
+            }
 
+            .header-brand img {
+                width: 125px;
+            }
 
-/* Mobile View */
-@media (max-width: 767px) {
+            .dashboard-link {
+                padding: 9px 13px;
+                font-size: 11px;
+            }
 
-    #participantContainer {
-        gap: 8px;
-        min-height: 280px;
-        padding: 20px 0;
-        align-items: center;
-    }
+            .draw-main {
+                width: 94%;
+                padding-top: 42px;
+            }
 
-    .participant-card {
-        flex: 1 1 0;
-        min-width: 0;
-    }
+            .main-title {
+                letter-spacing: -1px;
+            }
 
-    .participant-card .card {
-        min-height: 230px !important;
-        border-radius: 12px !important;
-    }
+            .main-subtitle {
+                font-size: 12px;
+                margin-bottom: 25px;
+            }
 
-    .participant-card .card-body {
-        padding: 10px !important;
-    }
+            .draw-stage {
+                padding: 30px 12px 25px;
+                border-radius: 16px;
+            }
 
-    .participant-name {
-        font-size: 14px;
-        margin-bottom: 10px !important;
-        overflow-wrap: anywhere;
-    }
+            .stage-top {
+                margin-bottom: 25px;
+            }
 
-    .participant-card .badge {
-        font-size: 9px;
-        padding: 5px 6px;
-    }
+            .stage-top h4 {
+                font-size: 13px;
+            }
 
-    .participant-card p {
-        font-size: 11px;
-        margin-bottom: 8px !important;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-    }
+            .stage-top p {
+                font-size: 11px;
+            }
 
-    .participant-card p i {
-        margin-right: 3px !important;
-    }
+            .participant-display {
+                gap: 7px;
+            }
 
-    .participant-card small {
-        font-size: 9px;
-        overflow-wrap: anywhere;
-    }
+            .participant-slot {
+                padding: 20px 5px;
+                border-radius: 10px;
+            }
 
-    .participant-card.center-card {
-        transform: translateY(-30px);
-    }
-}
+            .slot-watermark {
+                font-size: 115px;
+                opacity: 0.055;
+                filter: blur(1.5px);
+            }
 
+            .slot-number {
+                font-size: 9px;
+                letter-spacing: 1px;
+                margin-bottom: 17px;
+            }
 
-/* Small Mobile View */
-@media (max-width: 400px) {
+            .slot-icon {
+                width: 45px;
+                height: 45px;
+                margin-bottom: 15px;
+                font-size: 18px;
+            }
 
-    #participantContainer {
-        gap: 5px;
-    }
+            .participant-name {
+                min-height: 55px;
+                font-size: 12px;
+            }
 
-    .participant-card .card-body {
-        padding: 7px !important;
-    }
+            .participant-extra {
+                font-size: 9px;
+            }
 
-    .participant-name {
-        font-size: 12px;
-    }
+            .start-draw-btn {
+                width: 100%;
+                min-width: 0;
+                padding: 15px 10px;
+                font-size: 11px;
+            }
+        }
 
-    .participant-card p {
-        font-size: 10px;
-    }
+        @media (max-width: 380px) {
 
-    .participant-card .badge {
-        font-size: 8px;
-    }
+            .participant-slot {
+                padding: 16px 3px;
+            }
 
-    .participant-card small {
-        font-size: 8px;
-    }
-}
+            .participant-name {
+                font-size: 10px;
+            }
+
+            .participant-extra {
+                font-size: 8px;
+            }
+
+            .slot-number {
+                font-size: 8px;
+            }
+        }
     </style>
-
 </head>
 
-<body class="tc-app">
+<body>
 
-    <!-- Main dashboard sidebar -->
-    <aside class="tc-sidebar">
+    <!-- Header -->
 
-        <!-- Sidebar brand -->
-        <div class="tc-sidebar-head">
-               <a class="tc-brand" href="#">
-                <img src="{% static 'images/logo-mark.webp' %}"
-                     width="150"
-                     alt="ICONIC 2K27 Logo">
-            </a>
+    <header class="draw-header">
+
+        <a href="{% url 'biz_admin_dashboard' %}" class="header-brand">
+            <img src="{% static 'images/logo-mark.webp' %}"
+                 alt="ICONIC 2K27 Logo">
+        </a>
+
+        <a href="{% url 'biz_admin_dashboard' %}" class="dashboard-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back
+        </a>
+
+    </header>
+
+
+    <main class="draw-main">
+
+        <div class="event-label">
+            <i class="fa-solid fa-star"></i>
+            ICONIC 2K27 SPECIAL DRAW
         </div>
 
-        <!-- Sidebar navigation -->
-        <nav class="tc-nav">
+        <h1 class="main-title">
+            Random <span>Draw</span>
+        </h1>
 
-            <div class="tc-nav-section">Main Menu</div>
+        <p class="main-subtitle">
+            Three lucky participants. One exciting moment.
+        </p>
 
-            <ul class="tc-nav-list">
 
-                <li class="tc-nav-item">
-                    <a href="{% url 'biz_admin_dashboard' %}" class="tc-nav-link">
-                        <i class="fa-solid fa-house"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
+        <section class="draw-stage">
 
-                <li class="tc-nav-item">
-                    <a href="{% url 'registrations_list' %}" class="tc-nav-link">
-                        <i class="fa-solid fa-users"></i>
-                        <span>All Registrations</span>
-                    </a>
-                </li>
+            <div class="stage-top">
 
-                <li class="tc-nav-item">
-                    <a href="{% url 'filtering' %}" class="tc-nav-link active">
-                        <i class="fa-solid fa-filter"></i>
-                        <span>Filtering</span>
-                    </a>
-                </li>
-                <li class="tc-nav-item">
-                    <a href="{% url 'scanner_management' %}" class="tc-nav-link">
-                        <i class="fa-solid fa-qrcode"></i>
-                        <span>Scanner Management</span>
-                    </a>
-                </li>
-
-            </ul>
-
-            <div class="tc-nav-section">Account</div>
-
-            <!-- Logout form with CSRF protection -->
-            <form method="POST" action="{% url 'biz_admin_logout' %}">
-                {% csrf_token %}
-
-                <button type="submit" class="tc-nav-link">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </button>
-            </form>
-
-        </nav>
-
-    </aside>
-
-    <!-- Main filtering content -->
-    <main class="tc-main">
-
-        <!-- Top navigation bar -->
-        <header class="tc-topbar">
-            <h5 class="mb-0">Filtering</h5>
-
-            <div class="tc-topbar-actions">
-                <span class="text-secondary small">Super Admin</span>
-            </div>
-        </header>
-
-        <div class="tc-content">
-
-            <!-- Page heading -->
-            <div class="tc-page-header">
-                <div class="tc-page-heading">
-                    <h1>Filtering</h1>
-                    <p class="tc-page-subtitle">
-    Select three random ICONIC 2K27 participants.
-</p>
+                <div class="stage-icon">
+                    <i class="fa-solid fa-gift"></i>
                 </div>
+
+                <h4 id="stageHeading">
+                    Ready for the Lucky Draw?
+                </h4>
+
+                <p id="stageDescription">
+                    Click the button below to generate three lucky winners.
+                </p>
+
             </div>
 
-            <!-- Generate random participants button -->
-            <div class="mb-4">
-                <a href="{% url 'filtering' %}?draw=1" class="btn btn-primary">
-                    <i class="fa-solid fa-shuffle me-2"></i>
-                    Generate Random Participants
-                </a>
-            </div>
 
-            <!-- Random participant cards -->
-            <div id="participantContainer">
+            <!-- Participant Display -->
+
+            <div class="participant-display" id="participantDisplay">
 
                 {% for participant in random_participants %}
 
-                <!-- Participant card with animated position -->
-                <div class="participant-card {% if forloop.counter == 2 %}center-card{% endif %}">
+                <div class="participant-slot">
 
-                    <div class="card h-100" style="
-            min-height: 270px;
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
-        ">
+                    <span class="slot-number">
+                        WINNER 0{{ forloop.counter }}
+                    </span>
 
-                        <div class="card-body p-4">
-
-                            <span class="badge bg-warning text-dark mb-3">
-                                Participant {{ forloop.counter }}
-                            </span>
-
-                            <h4 class="mb-3 participant-name">{{ participant.full_name }}</h4>
-
-                            <p class="mb-2">
-                                <i class="fa-solid fa-phone me-2"></i>
-                                <span class="participant-phone">{{ participant.phone_number }}</span>
-                            </p>
-
-                            <p class="mb-2">
-                                <i class="fa-solid fa-envelope me-2"></i>
-                                <span class="participant-email">{{ participant.email_address }}</span>
-                            </p>
-
-                            <p class="mb-2">
-                                <i class="fa-solid fa-location-dot me-2"></i>
-                                <span class="participant-address">{{ participant.address }}</span>
-                            </p>
-
-                            <small class="text-secondary">
-                                Registered: <span class="participant-date">{{ participant.created_at|date:"d-m-Y
-                                    H:i"}}</span>
-                            </small>
-
-                        </div>
+                    <div class="slot-icon">
+                        <i class="fa-solid fa-user-clock"></i>
                     </div>
+
+                    <div class="participant-name">
+                        Waiting for selection
+                    </div>
+
+                    <div class="participant-extra">
+                        Lucky participant
+                    </div>
+
                 </div>
 
                 {% empty %}
 
-                <div class="card w-100">
-                    <div class="card-body text-center p-5">
-                        <i class="fa-solid fa-users fa-2x mb-3"></i>
-                        <h5>No Participants Found</h5>
-                        <p class="text-secondary mb-0">
-                            No registrations are available yet.
-                        </p>
-                    </div>
+                <div style="grid-column: 1 / -1; padding: 35px 15px; color: var(--draw-muted);">
+                    <i class="fa-solid fa-users"
+                       style="display:block; font-size:35px; color:#3156a3; margin-bottom:15px;"></i>
+
+                    <strong>No Participants Available</strong>
+
+                    <p>No registrations are available yet.</p>
                 </div>
 
                 {% endfor %}
 
             </div>
-        </div>
+
+
+            <!-- Generate Button -->
+
+            <div class="draw-controls">
+
+                <button type="button"
+                        class="start-draw-btn"
+                        id="startDrawButton">
+
+                    <i class="fa-solid fa-shuffle"></i>
+                    Generate Random Three Winners
+
+                </button>
+
+                <div class="draw-status" id="drawStatus">
+                    READY TO GENERATE THREE WINNERS
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="draw-footer">
+            <i class="fa-solid fa-star"></i>
+            ICONIC 2K27 &copy; PARTICIPANT SELECTION
+        </footer>
 
     </main>
 
-    <!-- Subar theme JavaScript -->
+
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/tc-main.js' %}"></script>
     <script src="{% static 'js/tc-init.js' %}"></script>
 
-
     {{ all_participants_json|json_script:"all-participants" }}
     {{ selected_participants_json|json_script:"selected-participants" }}
 
+
     <script>
-
-
 
         document.addEventListener("DOMContentLoaded", function () {
 
-            // Start animation only after Generate button is clicked
-            const urlParams = new URLSearchParams(window.location.search);
+            const container = document.getElementById("participantDisplay");
+            const button = document.getElementById("startDrawButton");
+            const status = document.getElementById("drawStatus");
+            const heading = document.getElementById("stageHeading");
+            const description = document.getElementById("stageDescription");
 
-            if (urlParams.get("draw") !== "1") return;
+            const DURATION = 15000;
 
-            // Read participant data and selected winners
-            const participants = JSON.parse(
-                document.getElementById("all-participants").textContent
-            );
+            let participants = [];
+            let winners = [];
+            let slots = [];
+            let isDrawing = false;
 
-            const winners = JSON.parse(
-                document.getElementById("selected-participants").textContent
-            );
+            try {
 
-            const container = document.getElementById("participantContainer");
-
-            if (!container || participants.length < 3 || winners.length !== 3) {
-                return;
-            }
-
-            let cards = Array.from(
-                container.querySelectorAll(".participant-card")
-            );
-
-            if (cards.length !== 3) return;
-
-            // Update all details from the same participant record
-            function updateCard(card, participant) {
-
-                card.querySelector(".participant-name").textContent =
-                    participant.full_name;
-
-                card.querySelector(".participant-phone").textContent =
-                    participant.phone_number;
-
-                card.querySelector(".participant-email").textContent =
-                    participant.email_address;
-
-                card.querySelector(".participant-address").textContent =
-                    participant.address;
-
-                const date = new Date(participant.created_at);
-
-                card.querySelector(".participant-date").textContent =
-                    date.toLocaleString("en-GB");
-            }
-
-            // Keep the centre card elevated
-            function updatePositions() {
-
-                cards.forEach((card, index) => {
-
-                    card.querySelector(".badge").textContent =
-                        `Participant ${index + 1}`;
-
-                    card.classList.toggle("center-card", index === 1);
-                });
-            }
-
-            // Shuffle timing
-            let elapsed = 0;
-            let speed = 350;
-            let stopped = false;
-
-            // Animate complete cards along the triangular circular path
-            async function shuffle() {
-
-                if (stopped) return;
-
-                // Save the original card positions
-                const oldCards = [...cards];
-                const oldPositions = new Map();
-
-                oldCards.forEach(card => {
-                    oldPositions.set(card, card.getBoundingClientRect());
-                });
-
-                // Change participant details during each round
-                oldCards.forEach(card => {
-
-                    const randomParticipant =
-                        participants[
-                        Math.floor(Math.random() * participants.length)
-                        ];
-
-                    updateCard(card, randomParticipant);
-                });
-
-                // Correct rotation:
-                // Right -> Left
-                // Left -> Centre
-                // Centre -> Right
-                container.insertBefore(oldCards[2], oldCards[0]);
-
-                cards = Array.from(
-                    container.querySelectorAll(".participant-card")
+                participants = JSON.parse(
+                    document.getElementById("all-participants").textContent
                 );
 
-                updatePositions();
-
-                // Wait for the new card layout to be applied
-                await new Promise(resolve => requestAnimationFrame(resolve));
-
-                // Read the new card positions
-                const newPositions = new Map();
-
-                cards.forEach(card => {
-                    newPositions.set(card, card.getBoundingClientRect());
-                });
-
-                // Animate each complete card along its own curved path
-                const animations = cards.map(card => {
-
-                    const oldRect = oldPositions.get(card);
-                    const newRect = newPositions.get(card);
-
-                    const startX = oldRect.left - newRect.left;
-                    const startY = oldRect.top - newRect.top;
-
-                    // Identify the card's previous position
-                    const oldIndex = oldCards.indexOf(card);
-
-                    // Calculate the middle point of the curved movement
-                    const middleX =
-                        (oldRect.left + newRect.left) / 2;
-
-                    let middleY;
-
-                    if (oldIndex === 0 || oldIndex === 1) {
-
-                        // Left to Centre and Centre to Right: upper arc
-                        middleY =
-                            Math.min(oldRect.top, newRect.top) - 70;
-
-                    } else {
-
-                        // Right to Left: lower arc
-                       // Keep the lower arc within the visible card area
-                        middleY =
-                            Math.max(oldRect.top, newRect.top) + 70;
-                    }
-
-                    const arcX = middleX - newRect.left;
-                    const arcY = middleY - newRect.top;
-
-                    return card.querySelector(".card").animate(                        [
-                            {
-                                translate: `${startX}px ${startY}px`
-                            },
-                            {
-                                translate: `${arcX}px ${arcY}px`,
-                                offset: 0.5
-                            },
-                            {
-                                translate: "0px 0px"
-                            }
-                        ],
-                        {
-                            duration: speed,
-                            easing: "cubic-bezier(0.45, 0, 0.25, 1)",
-                            fill: "none"
-                        }
-                    );
-                });
-
-                // Wait until all three cards finish moving
-                await Promise.all(
-                    animations.map(animation => animation.finished)
+                winners = JSON.parse(
+                    document.getElementById("selected-participants").textContent
                 );
 
-                elapsed += speed;
+            } catch (error) {
 
-                // Gradually slow down the shuffle
-                if (elapsed < 2100) {
-                    speed = 350;
+                console.error("Participant data error:", error);
 
-                } else if (elapsed < 3500) {
-                    speed = 500;
+            }
 
-                } else if (elapsed < 4800) {
-                    speed = 700;
 
-                } else {
+            // Create three participant slots
 
-                    // Stop and display the three selected unique winners
-                    stopped = true;
+            function createSlots() {
 
-                    cards.forEach((card, index) => {
+                container.innerHTML = "";
 
-                        updateCard(card, winners[index]);
+                for (let i = 0; i < 3; i++) {
 
-                        card.classList.remove("rolling");
-                        card.classList.add("winner-card");
-                    });
+                    const slot = document.createElement("div");
 
-                    updatePositions();
+                    slot.className = "participant-slot";
 
+                    slot.innerHTML = `
+                        <span class="slot-number">WINNER 0${i + 1}</span>
+
+                        <div class="slot-icon">
+                            <i class="fa-solid fa-user-clock"></i>
+                        </div>
+
+                        <div class="participant-name">
+                            Waiting for selection
+                        </div>
+
+                        <div class="participant-extra">
+                            Lucky participant
+                        </div>
+                    `;
+
+                    container.appendChild(slot);
+
+                }
+
+                slots = Array.from(
+                    container.querySelectorAll(".participant-slot")
+                );
+
+            }
+
+
+            // Update participant information
+
+            function updateSlot(slot, participant) {
+
+                slot.querySelector(".participant-name").textContent =
+                    participant.full_name || "Participant";
+
+                slot.querySelector(".participant-extra").textContent =
+                    participant.phone_number || "";
+
+            }
+
+
+            // Display final winners and position watermark
+
+            function showWinners() {
+
+                slots.forEach((slot, index) => {
+
+                    const winner = winners[index];
+
+                    updateSlot(slot, winner);
+
+                    slot.classList.remove("rolling");
+                    slot.classList.add("winner");
+
+                    // Add position number watermark only after selection
+
+                    const watermark = document.createElement("div");
+
+                    watermark.className = "slot-watermark";
+                    watermark.textContent = index + 1;
+
+                    slot.prepend(watermark);
+
+                    slot.querySelector(".slot-number").textContent =
+                        "WINNER 0" + (index + 1);
+
+                    slot.querySelector(".slot-icon").innerHTML =
+                        '<i class="fa-solid fa-trophy"></i>';
+
+                });
+
+                container.classList.remove("rolling");
+
+                heading.textContent = "Congratulations!";
+
+                description.textContent =
+                    "The three lucky ICONIC 2K27 participants have been selected.";
+
+                status.textContent =
+                    "THREE WINNERS SUCCESSFULLY SELECTED";
+
+                status.classList.add("success");
+
+                button.innerHTML =
+                    '<i class="fa-solid fa-rotate"></i> Generate Again';
+
+                button.classList.remove("disabled");
+
+                isDrawing = false;
+
+            }
+
+
+            // Start random draw animation
+
+            function startDraw() {
+
+                if (isDrawing) {
                     return;
                 }
 
-                // Start the next round after a short pause
-                setTimeout(shuffle, 80);
+                if (participants.length < 3 || winners.length !== 3) {
+
+                    status.textContent =
+                        "At least three participants are required.";
+
+                    return;
+
+                }
+
+                isDrawing = true;
+
+                button.classList.add("disabled");
+
+                button.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Selecting Winners...';
+
+                status.textContent =
+                    "RANDOM SELECTION IN PROGRESS...";
+
+                status.classList.remove("success");
+
+                heading.textContent =
+                    "Selecting Lucky Participants";
+
+                description.textContent =
+                    "Please wait while the system randomly selects three participants.";
+
+                container.classList.add("rolling");
+
+                slots.forEach(slot => {
+
+                    slot.classList.remove("winner");
+
+                    // Remove previous watermark when drawing again
+
+                    const watermark = slot.querySelector(".slot-watermark");
+
+                    if (watermark) {
+                        watermark.remove();
+                    }
+
+                });
+
+                const startTime = performance.now();
+
+                let nextChange = 0;
+
+
+                function animate(now) {
+
+                    const elapsed = now - startTime;
+
+                    if (elapsed >= DURATION) {
+
+                        showWinners();
+
+                        return;
+
+                    }
+
+                    let interval;
+
+                    if (elapsed < 7000) {
+
+                        interval = 120;
+
+                    } else if (elapsed < 11000) {
+
+                        interval = 220;
+
+                    } else if (elapsed < 13500) {
+
+                        interval = 400;
+
+                    } else {
+
+                        interval = 650;
+
+                    }
+
+
+                    if (elapsed >= nextChange) {
+
+                        slots.forEach(slot => {
+
+                            const randomIndex = Math.floor(
+                                Math.random() * participants.length
+                            );
+
+                            updateSlot(
+                                slot,
+                                participants[randomIndex]
+                            );
+
+                        });
+
+                        nextChange = elapsed + interval;
+
+                    }
+
+                    requestAnimationFrame(animate);
+
+                }
+
+                requestAnimationFrame(animate);
+
             }
 
-            // Start the rolling name effect
-            cards.forEach(card => {
-                card.classList.add("rolling");
+
+            // Initial page state: no automatic draw
+
+            createSlots();
+
+
+            // Draw starts only when the button is clicked
+
+            button.addEventListener("click", function () {
+
+                startDraw();
+
             });
 
-            updatePositions();
 
-            // Begin the draw
-            setTimeout(shuffle, speed);
+            // Disable button if there are not enough participants
+
+            if (participants.length < 3 || winners.length !== 3) {
+
+                status.textContent =
+                    "At least three participants are required.";
+
+                button.classList.add("disabled");
+
+            }
 
         });
 
-
     </script>
-</body>
 
+</body>
 </html>

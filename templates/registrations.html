@@ -120,6 +120,11 @@
                             {% endif %}
                         </div>
                     </form>
+                    <a href="{% url 'export_registrations_excel' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+   class="btn btn-primary">
+    <i class="fa-solid fa-download me-2"></i>
+    Download
+</a>
 
                     <!-- Back to Dashboard -->
                     <a href="{% url 'biz_admin_dashboard' %}" class="btn btn-outline-secondary">

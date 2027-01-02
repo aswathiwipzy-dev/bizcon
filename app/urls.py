@@ -25,10 +25,10 @@ urlpatterns = [
 
     # View all registrations
     path('biz-admin/registrations/',views.registrations_list,name='registrations_list'),
-
+    # Download registrations as Excel
+    path('biz-admin/registrations/export/', views.export_registrations_excel,name='export_registrations_excel' ),
     # Admin logout
     path('biz-admin/logout/',views.biz_admin_logout,name='biz_admin_logout'),
-
     # Filtering - Random Participants
     path('biz-admin/filtering/', views.filtering, name='filtering'),
     # Scanner Management
@@ -37,16 +37,8 @@ urlpatterns = [
     path('biz-admin/scanners/generate/',views.generate_scanners,name='generate_scanners'),
     # Scanner Image
     path('biz-admin/scanners/image/<int:scanner_id>/',views.scanner_image,name='scanner_image'),
-    path(
-        'biz-admin/scanners/download/<int:scanner_id>/<str:code_type>/',
-        views.download_scanner,
-        name='download_scanner'
-    ),
-    path(
-        'biz-admin/scanners/download-all/',
-        views.download_all_scanners,
-        name='download_all_scanners'
-    ),
+    path('biz-admin/scanners/download/<int:scanner_id>/<str:code_type>/',views.download_scanner,name='download_scanner'),
+    path('biz-admin/scanners/download-all/',views.download_all_scanners,name='download_all_scanners'),
 
 ]
 

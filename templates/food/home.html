@@ -1,0 +1,472 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ICONIC 2K27 - Food Counter</title>
+
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    <style>
+        #reader {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 8px;
+        }
+    </style>
+
+</head>
+
+<body class="tc-bare">
+
+    <main id="main" class="tc-auth centered">
+
+        <section class="tc-auth-main">
+
+            <div class="tc-au-wrap">
+
+                <div class="tc-au-head text-center">
+
+                    <a class="tc-brand" href="#">
+                        <img src="{% static 'images/logo-mark.webp' %}"
+                             width="200"
+                             alt="ICONIC 2K27 Logo">
+                    </a>
+
+                    <h1>Food Counter</h1>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="card-body p-4">
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-semibold">
+                                Scan Participant QR Code
+                            </label>
+
+                            <video id="reader"
+                                   playsinline
+                                   muted>
+                            </video>
+
+                            <div id="scanMessage"
+                                 class="text-muted small text-center mt-2">
+                                Starting camera...
+                            </div>
+
+                        </div>
+
+                        <form method="POST" id="foodForm">
+
+                            {% csrf_token %}
+
+                            <div class="mb-4">
+
+                                <label for="scanner_id" class="form-label">
+                                    Scanner ID
+                                </label>
+
+                                <input type="text"
+                                       class="form-control form-control-lg"
+                                       id="scanner_id"
+                                       name="scanner_id"
+                                       placeholder="Scan or enter Scanner ID"
+                                       autocomplete="off">
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <p class="tc-auth-foot mt-4">
+                    © 2026 ICONIC 2K27. All rights reserved.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3"
+         style="z-index: 9999;">
+
+        <div id="foodToast"
+             class="toast align-items-center border-0"
+             role="alert"
+             aria-live="assertive"
+             aria-atomic="true"
+             data-bs-delay="3000">
+
+            <div class="d-flex">
+
+                <div class="toast-body" id="foodToastMessage">
+                    Notification
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast">
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.umd.min.js"></script>
+
+    <script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const scannerInput = document.getElementById("scanner_id");
+        const scanMessage = document.getElementById("scanMessage");
+        const video = document.getElementById("reader");
+        const foodForm = document.getElementById("foodForm");
+
+        let qrScanner = null;
+        let isProcessing = false;
+        let scannerRunning = false;
+        let scannerStarting = false;
+
+        // Toast Function
+        function showToast(message, type = "success") {
+
+            const toastElement = document.getElementById("foodToast");
+            const toastMessage = document.getElementById("foodToastMessage");
+
+            toastMessage.textContent = message;
+
+            toastElement.className =
+                "toast align-items-center border-0 text-bg-" + type;
+
+            const toast = bootstrap.Toast.getOrCreateInstance(
+                toastElement,
+                {
+                    delay: 3000
+                }
+            );
+
+            toast.show();
+
+        }
+
+        // Scanner Message
+        function showMessage(message, type = "text-muted") {
+
+            scanMessage.textContent = message;
+
+            scanMessage.className =
+                "small text-center mt-2 " + type;
+
+        }
+
+        // Stop Camera
+        async function stopScanner() {
+
+            if (qrScanner && scannerRunning) {
+
+                await qrScanner.stop();
+
+                scannerRunning = false;
+
+            }
+
+        }
+
+        // Start Camera
+        async function startScanner() {
+
+            if (isProcessing || scannerStarting || scannerRunning) {
+                return;
+            }
+
+            if (typeof QrScanner === "undefined") {
+
+                showMessage(
+                    "QR Scanner library failed to load. Refresh the page.",
+                    "text-danger"
+                );
+
+                return;
+
+            }
+
+            if (!window.isSecureContext) {
+
+                showMessage(
+                    "Camera requires HTTPS connection.",
+                    "text-danger"
+                );
+
+                return;
+
+            }
+
+            try {
+
+                scannerStarting = true;
+
+                if (!qrScanner) {
+
+                    QrScanner.WORKER_PATH =
+                        "https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner-worker.min.js";
+
+                    qrScanner = new QrScanner(
+
+                        video,
+
+                        async function (result) {
+
+                            if (isProcessing) return;
+
+                            const scannedID = (
+                                typeof result === "string"
+                                    ? result
+                                    : result.data
+                            ).trim();
+
+                            if (!scannedID) return;
+
+                            isProcessing = true;
+
+                            scannerInput.value = scannedID;
+
+                            await stopScanner();
+
+                            await verifyScanner();
+
+                        },
+
+                        {
+                            preferredCamera: "environment",
+                            maxScansPerSecond: 15,
+                            returnDetailedScanResult: true,
+                            highlightScanRegion: true,
+                            highlightCodeOutline: true
+                        }
+
+                    );
+
+                }
+
+                showMessage("Starting camera...");
+
+                await qrScanner.start();
+
+                scannerRunning = true;
+
+                showMessage(
+                    "Camera ready. Scan Participant QR Code."
+                );
+
+            } catch (error) {
+
+                console.error("QR Scanner Error:", error);
+
+                if (error.name === "NotAllowedError") {
+
+                    showMessage(
+                        "Camera permission denied. Allow camera access.",
+                        "text-danger"
+                    );
+
+                } else if (error.name === "NotFoundError") {
+
+                    showMessage(
+                        "No camera found on this device.",
+                        "text-danger"
+                    );
+
+                } else {
+
+                    showMessage(
+                        "Unable to start camera: " + error.message,
+                        "text-danger"
+                    );
+
+                }
+
+            } finally {
+
+                scannerStarting = false;
+
+            }
+
+        }
+
+        // Verify Scanner Automatically
+        async function verifyScanner() {
+
+            if (!scannerInput.value.trim()) {
+
+                showToast(
+                    "Please scan or enter Scanner ID.",
+                    "warning"
+                );
+
+                isProcessing = false;
+
+                await startScanner();
+
+                return;
+
+            }
+
+            showMessage(
+                "Verifying Scanner ID...",
+                "text-primary"
+            );
+
+            try {
+
+                const formData = new FormData(foodForm);
+
+                const response = await fetch(window.location.href, {
+
+                    method: "POST",
+
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-CSRFToken": formData.get("csrfmiddlewaretoken")
+                    },
+
+                    body: formData
+
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+
+                    showToast(data.message, "success");
+
+                    showMessage(
+                        "Food Taken Successfully!",
+                        "text-success"
+                    );
+
+                } else if (response.status === 409) {
+
+                    showToast(data.message, "warning");
+
+                    showMessage(
+                        "This participant has already taken food.",
+                        "text-warning"
+                    );
+
+                } else {
+
+                    showToast(data.message, "danger");
+
+                    showMessage(
+                        data.message,
+                        "text-danger"
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error("Food Verification Error:", error);
+
+                showToast(
+                    "Something went wrong. Please try again.",
+                    "danger"
+                );
+
+                showMessage(
+                    "Verification failed. Scan again.",
+                    "text-danger"
+                );
+
+            }
+
+            // Clear Previous Scanner ID
+            scannerInput.value = "";
+
+            // Wait for Popup
+            showMessage(
+                "Preparing next scan...",
+                "text-muted"
+            );
+
+            await new Promise(resolve => setTimeout(resolve, 3000));
+
+            // Restart Camera
+            isProcessing = false;
+
+            await startScanner();
+
+        }
+
+        // Manual Scanner ID Entry - Press Enter
+        foodForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (isProcessing) return;
+
+            if (!scannerInput.value.trim()) {
+
+                showToast(
+                    "Please enter Scanner ID.",
+                    "warning"
+                );
+
+                return;
+
+            }
+
+            isProcessing = true;
+
+            await stopScanner();
+
+            await verifyScanner();
+
+        });
+
+        // Django Messages as Toast
+        {% if messages %}
+            {% for message in messages %}
+
+                showToast(
+                    "{{ message|escapejs }}",
+                    "{% if message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}danger{% endif %}"
+                );
+
+            {% endfor %}
+        {% endif %}
+
+        // Start Scanner
+        startScanner();
+
+    });
+
+    </script>
+
+</body>
+</html>

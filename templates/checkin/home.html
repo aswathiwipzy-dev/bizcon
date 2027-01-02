@@ -1,10 +1,10 @@
-
 {% load static %}
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -40,27 +40,6 @@
 
                     <div class="card-body p-4">
 
-                        <!-- QR Scanner -->
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                Scan Your QR Code
-                            </label>
-
-                            <video id="reader"
-                                   class="w-100"
-                                   style="min-height: 300px; object-fit: cover;"
-                                   playsinline
-                                   muted>
-                            </video>
-
-                            <div id="scanMessage"
-                                 class="text-muted small text-center mt-2">
-                                Starting camera...
-                            </div>
-
-                        </div>
-
                         <!-- Phone Number Form -->
                         <form method="POST" action="{% url 'checkin_verify' %}">
 
@@ -76,20 +55,24 @@
                                     Please enter your phone number
                                 </label>
 
-                                <input type="text"
-                                       class="form-control form-control-lg"
-                                       id="phone_number"
-                                       name="phone_number"
-                                       placeholder="Enter phone number"
-                                       inputmode="tel"
-                                       autocomplete="tel"
-                                       required>
+                                <input type="tel"
+       class="form-control form-control-lg"
+       id="phone_number"
+       name="phone_number"
+       placeholder="Enter 10-digit phone number"
+       inputmode="numeric"
+       pattern="[0-9]{10}"
+       maxlength="10"
+       autocomplete="tel-national"
+       required>
 
                             </div>
 
                             <button type="submit"
                                     class="btn btn-primary btn-lg w-100">
+
                                 Verify
+
                             </button>
 
                         </form>
@@ -108,135 +91,6 @@
 
     </main>
 
-    <!-- QR Scanner Library -->
-    <script src="https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.umd.min.js"></script>
-
-    <script>
-
-    document.addEventListener("DOMContentLoaded", async function () {
-
-        const phoneInput = document.getElementById("phone_number");
-        const scanMessage = document.getElementById("scanMessage");
-        const video = document.getElementById("reader");
-
-        let qrScanner = null;
-        let isScanned = false;
-
-        function showMessage(message, type = "text-muted") {
-            scanMessage.textContent = message;
-            scanMessage.className =
-                "small text-center mt-2 " + type;
-        }
-
-        async function startScanner() {
-
-            if (typeof QrScanner === "undefined") {
-                showMessage(
-                    "QR Scanner library failed to load. Refresh the page.",
-                    "text-danger"
-                );
-                return;
-            }
-
-            if (!window.isSecureContext) {
-                showMessage(
-                    "Camera requires HTTPS connection.",
-                    "text-danger"
-                );
-                return;
-            }
-
-            try {
-
-                showMessage("Checking camera...");
-
-                QrScanner.WORKER_PATH =
-                    "https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner-worker.min.js";
-
-                qrScanner = new QrScanner(
-                    video,
-
-                    async function (result) {
-
-                        if (isScanned) return;
-
-                        const scannedNumber = (
-                            typeof result === "string"
-                                ? result
-                                : result.data
-                        ).trim();
-
-                        if (!scannedNumber) return;
-
-                        isScanned = true;
-
-                        phoneInput.value = scannedNumber;
-
-                        showMessage(
-                            "QR scanned successfully! Click Verify.",
-                            "text-success"
-                        );
-
-                        try {
-                            await qrScanner.stop();
-                        } catch (error) {
-                            console.log("Scanner stop:", error);
-                        }
-
-                    },
-
-                    {
-                        preferredCamera: "environment",
-                        maxScansPerSecond: 15,
-                        returnDetailedScanResult: true,
-                        highlightScanRegion: true,
-                        highlightCodeOutline: true,
-                        onDecodeError: function (error) {
-                            // Normal scan attempts may not find a QR.
-                        }
-                    }
-                );
-
-                showMessage("Requesting camera permission...");
-
-                await qrScanner.start();
-
-                showMessage(
-                    "Camera ready. Point at Participant QR Code."
-                );
-
-            } catch (error) {
-
-                console.error("QR Scanner Error:", error);
-
-                if (error.name === "NotAllowedError") {
-                    showMessage(
-                        "Camera permission denied. Allow camera access.",
-                        "text-danger"
-                    );
-                }
-                else if (error.name === "NotFoundError") {
-                    showMessage(
-                        "No camera found on this device.",
-                        "text-danger"
-                    );
-                }
-                else {
-                    showMessage(
-                        "Unable to start scanner: " + error.message,
-                        "text-danger"
-                    );
-                }
-
-            }
-
-        }
-
-        startScanner();
-
-    });
-
-    </script>
-
 </body>
+
 </html>

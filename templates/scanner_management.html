@@ -9,11 +9,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scanner Management - ICONIC 2K27</title>
 
-    <!-- Subar theme CSS -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <style>
+        .status-text {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-green {
+            color: #198754;
+        }
+
+        .status-red {
+            color: #dc3545;
+        }
+    </style>
+
 </head>
 
 <body class="tc-app">
@@ -167,21 +183,13 @@
                                 <tr>
 
                                     <th class="ps-4">Scanner ID</th>
-
                                     <th>Status</th>
-
                                     <th>Barcode</th>
-
                                     <th>Used By</th>
-
                                     <th>Check-in</th>
-
                                     <th>Food</th>
-
                                     <th>QR Code</th>
-
                                     <th>Created Date</th>
-
                                     <th>Download</th>
 
                                 </tr>
@@ -207,13 +215,13 @@
 
                                         {% if scanner.registration %}
 
-                                        <span class="badge bg-warning text-dark">
-                                            ASSIGNED
+                                        <span class="status-text status-red">
+                                            IN USE
                                         </span>
 
                                         {% else %}
 
-                                        <span class="badge bg-success">
+                                        <span class="status-text status-green">
                                             AVAILABLE
                                         </span>
 
@@ -250,13 +258,20 @@
 
                                     </td>
 
-                                    <!-- Used By - Scanner ID -->
+                                    <!-- Used By -->
                                     <td class="py-2">
-{% if scanner.registration_sl_no %}
-    <strong>{{ scanner.registration_sl_no }}</strong>
-{% else %}
-    <span class="text-secondary">—</span>
-{% endif %}
+
+                                        {% if scanner.registration_sl_no %}
+
+                                        <strong>
+                                            {{ scanner.registration_sl_no }}
+                                        </strong>
+
+                                        {% else %}
+
+                                        <span class="text-secondary">—</span>
+
+                                        {% endif %}
 
                                     </td>
 
@@ -265,13 +280,13 @@
 
                                         {% if scanner.is_registered %}
 
-                                        <span class="badge bg-success">
-                                            Verified
+                                        <span class="status-text status-green">
+                                            Checked
                                         </span>
 
                                         {% else %}
 
-                                        <span class="badge bg-warning text-dark">
+                                        <span class="status-text status-red">
                                             Pending
                                         </span>
 
@@ -284,13 +299,13 @@
 
                                         {% if scanner.food_taken %}
 
-                                        <span class="badge bg-success">
+                                        <span class="status-text status-green">
                                             Taken
                                         </span>
 
                                         {% else %}
 
-                                        <span class="badge bg-warning text-dark">
+                                        <span class="status-text status-red">
                                             Pending
                                         </span>
 
@@ -659,6 +674,25 @@
             document.getElementById('scannerModalImage').src = '';
 
         });
+
+    </script>
+
+    <script>
+
+        // Auto Refresh Scanner Management
+        setInterval(function () {
+
+            const openModal = document.querySelector('.modal.show');
+
+            const searchInput = document.getElementById('scannerSearch');
+
+            if (openModal || document.activeElement === searchInput) {
+                return;
+            }
+
+            location.reload();
+
+        }, 5000);
 
     </script>
 
